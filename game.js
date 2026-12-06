@@ -1755,7 +1755,7 @@ start.onclick = () => mode === 'credits' ? leaveCredits() : begin();
 sound.onclick = () => {
  muted = !muted;
  music.muted = muted;
- sound.textContent = muted ? '♪ OFF' : '♪ ON';
+ sound.setAttribute('aria-pressed', String(!muted));
 };
 document.addEventListener('keydown', e => {
  if (booting || sharePreview || rankMenu.open) return;

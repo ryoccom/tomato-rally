@@ -32,8 +32,12 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 #skip-intro{position:absolute;right:3%;bottom:calc(38% + 12px);min-height:36px;padding:5px 12px;border-radius:4px;background:rgba(12,18,31,.82);color:white;font-size:14px}@media(pointer:coarse){#skip-intro{min-height:44px}}.game-controls{display:grid;justify-content:center;gap:8px}
 #access-controls{display:flex;justify-content:center;gap:9px;align-items:center}
 #access-controls #sound{min-width:84px}
-#access-controls button{min-width:56px;min-height:44px;padding:8px 12px;font-size:19px;line-height:1}
-#access-controls #pause-game{font-size:23px}
+#access-controls button{display:grid;place-items:center;min-width:56px;min-height:44px;padding:8px 12px}
+#access-controls button[hidden]{display:none}
+#access-controls svg{display:block;width:24px;height:24px;fill:currentColor;pointer-events:none}
+#sound svg{stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#sound .sound-speaker{fill:currentColor;stroke:none}
+#sound[aria-pressed="true"] .sound-off,#sound[aria-pressed="false"] .sound-on{display:none}
 .pad-spacer{visibility:hidden;pointer-events:none;font:inherit;padding:7px}
 #pause-menu{color:white;background:#141b2d;border:0;text-align:center;padding:22px 26px;font:inherit}
 #pause-menu::backdrop{background:rgba(4,8,16,.72)}#pause-menu h2{margin:0 0 15px;font-size:18px}#pause-menu button{margin:3px}
