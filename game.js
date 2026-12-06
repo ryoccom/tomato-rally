@@ -1259,34 +1259,36 @@ function street(p){const length=30+stage*4,travel=mode==='play'?travelNow():0;
  if(towelVisit)layers.push([guestPosition(towelVisit).z,drawTowelMother]);
  layers.sort((a,b)=>b[0]-a[0]);for(const [,paint] of layers)paint()
 }
+const tomatoSplatter = new Image();
+tomatoSplatter.src = 'assets/images/tomato-splatter.webp';
+const splatterFrames = [];
+const dripSteps = 12;
 function splat(x,y,s,age){
- ctx.save();ctx.translate(x,y);ctx.scale(s,s);
- poly([[-25,-12],[-21,-12],[-18,-9],[-11,-9],[-9,-13],[-4,-15],[2,-14],[5,-10],[12,-11],[16,-8],[15,-4],[22,-3],[24,0],[22,4],[16,5],[18,10],[16,13],[12,13],[10,18],[7,17],[5,11],[0,12],[-1,21],[-5,23],[-8,20],[-8,11],[-15,12],[-19,9],[-19,5],[-25,4],[-27,1],[-25,-2],[-19,-3],[-20,-7],[-24,-8]],'#a02742');
- poly([[-24,-11],[-21,-11],[-17,-8],[-10,-8],[-8,-12],[-3,-14],[2,-12],[5,-8],[12,-10],[15,-7],[13,-3],[22,-2],[23,1],[19,3],[13,4],[16,8],[15,10],[11,10],[8,15],[6,9],[0,10],[-3,18],[-6,20],[-6,10],[-13,10],[-17,8],[-16,4],[-24,3],[-25,0],[-19,-2],[-17,-5],[-20,-8]],'#ec4841');
- poly([[-15,-5],[-9,-8],[-5,-11],[0,-11],[3,-7],[9,-7],[10,-3],[7,1],[2,3],[-1,7],[-6,6],[-10,8],[-14,5],[-11,2],[-16,1],[-20,0]],'#ff694f');
- poly([[-12,-5],[-8,-6],[-6,-9],[-2,-9],[-2,-7],[-5,-5],[-7,-2],[-11,-2]],'#ffad88');
- poly([[20,-15],[24,-16],[25,-13],[22,-10],[18,-10],[18,-12]],'#a02742');
- poly([[20,-14],[23,-15],[23,-13],[21,-11],[19,-11],[19,-12]],'#f56249');
- box(0,0,2,1,'#ffe29e');box(6,4,2,1,'#ffba80');box(-12,4,2,1,'#ffe29e');
- box(21,8,4,3,'#d24042');box(21,8,2,1,'#ff9170');
-
- const drip = Math.round(5 * ease((age - .1) / .48));
- const trickle = Math.round(8 * ease((age - .28) / .7));
- if (drip > 0) {
-   box(-6,20,4,drip,'#a02742');
-   box(-5,20,2,drip,'#eb4d45');
+ if (!tomatoSplatter.naturalWidth) return;
+ const step = Math.round(dripSteps * ease((age - .08) / .85));
+ let frame = splatterFrames[step];
+ if (!frame) {
+   const width = tomatoSplatter.naturalWidth;
+   const height = tomatoSplatter.naturalHeight;
+   const bodyHeight = Math.round(height * .62);
+   const dripHeight = height - bodyHeight;
+   const visibleDrip = Math.round(dripHeight * step / dripSteps);
+   frame = document.createElement('canvas');
+   frame.width = width;
+   frame.height = bodyHeight + visibleDrip;
+   const pen = frame.getContext('2d');
+   pen.imageSmoothingEnabled = false;
+   // Keep the splash body still and stretch only the illustrated liquid below it.
+   pen.drawImage(tomatoSplatter,0,0,width,bodyHeight,0,0,width,bodyHeight);
+   if (visibleDrip > 0) {
+     pen.drawImage(tomatoSplatter,0,bodyHeight,width,dripHeight,0,bodyHeight,width,visibleDrip);
+   }
+   splatterFrames[step] = frame;
  }
- if (trickle > 0) {
-   box(8,17,3,trickle,'#a02742');
-   box(8,17,1,trickle,'#fb6750');
- }
- const fall = (age - .55) / .26;
- if (fall >= 0 && fall < 1) {
-   const y = 23 + Math.floor(4 * fall * fall);
-   box(-5,y,2,3,'#bd3444');
-   box(-5,y,1,1,'#ff9980');
- }
- ctx.restore()
+ ctx.save();
+ ctx.imageSmoothingEnabled = false;
+ ctx.drawImage(frame,x-30*s,y-12*s,60*s,36*s*frame.height/tomatoSplatter.naturalHeight);
+ ctx.restore();
 }
 const plazaTalk=[
  ['あれ？ シャツ、まだ真っ白！','そうでしょ。全部よけたんだよ！'],
