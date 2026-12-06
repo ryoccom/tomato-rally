@@ -34,6 +34,20 @@ function label(t,x,y,size,c=cream,align='center'){ctx.font=size+'px '+rallyFont+
 // Shared actor tiles. Hair, brows and shirt are reused in the group portrait.
 const head=['   hhhh   ','  hhhhhhh ',' hhsssshh ',' hsbbbsbh ','  ssssbss ','  sslssls ','   sbbss  ','   ssss   '], body=['   www   ','  wwwww  ',' wwrwrww ',' wwrrrww ',' swwwwws ',' s www s ','   hhh   ','   h h   ','   h h   '];
 const crowd=new Image();crowd.src='assets/images/crowd.webp';
+const newCrowd=new Image();newCrowd.src='assets/images/crowd-rivals.webp';
+const flamencoSprite=new Image();flamencoSprite.src='assets/images/crowd-flamenco.webp';
+const fourthStageBoss=5,fifthStageBoss=6,flamencoDancer=7;
+const residentOrder=[0,1,2,flamencoDancer,3,4];
+const residents=[
+ {atlas:crowd,column:0,width:120,height:1,grip:[17,48]},
+ {atlas:crowd,column:1,width:120,height:1,grip:[16,29]},
+ {atlas:crowd,column:2,width:120,height:1,grip:[20,30]},
+ {atlas:crowd,column:3,width:120,height:1,grip:[20,35]},
+ {atlas:newCrowd,column:0,width:160,height:1,grip:[24,31]},
+ {atlas:newCrowd,column:1,width:160,height:1.16,grip:[30,34]},
+ {atlas:newCrowd,column:2,width:160,height:1.03,grip:[28,35]},
+ {atlas:flamencoSprite,column:0,width:160,height:1,grip:[17,36]},
+];
 function actor(x,y,scale,id,raised=false){
  if(!crowd.complete||!crowd.naturalWidth)return;
  const h=27*scale,w=h*.60,side=id%2?1:-1;
@@ -58,8 +72,15 @@ let guest=null,backgroundGuest=null,partner=null;
 function finalPair(level,turn){return hard&&level===0&&turn===homeQuotas[0]}
 function pairedTurn(level,turn){return hard?turn%4===0:level>=3&&turn===8}
 function randomResident(exclude){
- const choices=[0,1,2,3].filter(sprite=>sprite!==exclude);
- return choices[Math.floor(Math.random()*choices.length)]
+ const available=residentOrder.slice(0,hard?residentOrder.length:stage+1);
+ const choices=available.filter(sprite=>sprite!==exclude);
+ return choices[Math.floor(Math.random()*choices.length)]??available[0];
+}
+function finalThrower(level,turn){
+ if(turn!==quotas[level])return null;
+ if(finalPair(level,turn)||!hard&&level===4)return fifthStageBoss;
+ if(!hard&&level===3)return fourthStageBoss;
+ return 0;
 }
 function prepareGuest(forcedSide){
  if(finalPair(stage,shot+1))backgroundGuest=null;
@@ -68,7 +89,8 @@ function prepareGuest(forcedSide){
  }
  const n=shot+stage,side=forcedSide??((pairedTurn(stage,shot+1)||finalPair(stage,shot+1))?1:[-1,1,-1,1,1,-1,1,-1][n%8]),aim=side<0?'Right':'Left';
  const distance=[3.3,3.8,3.55,3.1][n%4];
- thrower=forcedSide===undefined&&shot+1===quotas[stage]?0:randomResident();
+ const debut=shot===0?(hard?(stage===4?residentOrder.at(-1):null):residentOrder[stage]):null;
+ thrower=(forcedSide===undefined?(finalThrower(stage,shot+1)??debut):null)??randomResident();
  guest={sprite:thrower,side,aim,spot:travelNow()+distance,slide:true,entry:time,exit:null};
 }
 function guestPosition(person=guest){
@@ -79,11 +101,10 @@ function guestPosition(person=guest){
  const x=base+(edge-base)*((person.slide?settle**2:0)+leave**2);
  return {x,wall,foot:82+43*k,k,side,z};
 }
-const grips=[[17,48],[16,29],[20,30],[20,35]];
 function pitchAngle(t){return -.05-.22*ease(t/.16)+.46*ease((t-.16)/.08)}
 function hand(person=guest){
- const {x,foot,k,side}=guestPosition(person),[gx,gy]=grips[person.sprite],h=27*k;
- const hx=(gx/120-.5)*h*.6,hy=(gy/200-1)*h,angle=pitchAngle(.24);
+ const {x,foot,k,side}=guestPosition(person),sprite=residents[person.sprite],h=27*k*sprite.height;
+ const [gx,gy]=sprite.grip,hx=(gx-sprite.width/2)*h/200,hy=(gy/200-1)*h,angle=pitchAngle(.24);
  return [x+side*(hx*Math.cos(angle)-hy*Math.sin(angle)),foot-k+hx*Math.sin(angle)+hy*Math.cos(angle),Math.max(.65,h*.038)]
 }
 function throwTimes(level,turn){
@@ -118,11 +139,11 @@ function armThrow(){
  if(!guest)prepareGuest();released=false;passSound=false;
  if((stage>0||hard)&&shot<quotas[stage]&&(shot%4===1||shot%4===3)){
    const side=-guest.side,nextThrower=shot%4===1;
-   backgroundGuest={sprite:nextThrower&&shot+1===quotas[stage]?0:randomResident(thrower),side,aim:side<0?'Right':'Left',
+   backgroundGuest={sprite:(nextThrower?finalThrower(stage,shot+1):null)??randomResident(thrower),side,aim:side<0?'Right':'Left',
      spot:guest.spot+2.7,slide:true,entry:time+.18,exit:null,nextThrower,waves:!nextThrower};
  }
  const finale=finalPair(stage,shot);
- partner=(finale||pairedTurn(stage,shot))?{sprite:finale?3:randomResident(guest.sprite),side:-guest.side,aim:guest.side>0?'Right':'Left',spot:guest.spot+.65,slide:true,entry:time+(finale?0:.42),exit:null}:null;
+ partner=(finale||pairedTurn(stage,shot))?{sprite:finale?fourthStageBoss:randomResident(guest.sprite),side:-guest.side,aim:guest.side>0?'Right':'Left',spot:guest.spot+.65,slide:true,entry:time+(finale?0:.42),exit:null}:null;
  const crossStreet=!hard&&stage===1&&shot===quotas[1]-1;
  const relay=hard&&stage<=2&&shot%8===0?[0,1,0,0,1]:hard&&stage<=3?[0,0,1,1,0]:[0,0,1,0,0];
  volley=throwTimes(stage,shot).map((delay,i)=>{
@@ -132,27 +153,29 @@ function armThrow(){
  });
 }
 function drawGuest(person=guest){if(!person||time<person.entry)return;
+ const sprite=residents[person.sprite],{atlas,width,column}=sprite;
+ if(!atlas.naturalWidth)return;
  const {x,wall,foot,k,side}=guestPosition(person);
  ctx.save();
  if(person.slide){ctx.beginPath();ctx.rect(side<0?wall:-512,-200,side<0?768-wall:wall+512,600);ctx.clip()}
 
  box(x-5*k,foot,10*k,Math.max(1,k),'#686a77');
- const ball=age<0?null:volley.find(b=>(b.sender||guest)===person&&age>=b.delay&&age<b.delay+.40),t=ball?(age-ball.delay)*(.24/(ball.windup??.24)):0,h=27*k;
+ const ball=age<0?null:volley.find(b=>(b.sender||guest)===person&&age>=b.delay&&age<b.delay+.40),t=ball?(age-ball.delay)*(.24/(ball.windup??.24)):0,h=27*k*sprite.height,w=h*width/200;
  ctx.translate(x,foot-k);ctx.scale(side,1);
  if(ball)ctx.rotate(pitchAngle(t));
  const glance=finalPair(stage,shot)&&age>=4.35&&age<5.25&&(person===guest||person===partner);
  if(glance){
    const nod=Math.sin(Math.PI*(age-4.35)/.90);
-   ctx.drawImage(crowd,person.sprite*120,68,120,132,-h*.3,-h*.66,h*.6,h*.66);
+   ctx.drawImage(atlas,column*width,68,width,132,-w/2,-h*.66,w,h*.66);
    ctx.save();ctx.translate(-h*.055*nod,-h*.68);ctx.rotate(-.14*nod);
-   ctx.drawImage(crowd,person.sprite*120,0,120,68,-h*.3,-h*.32,h*.6,h*.34);ctx.restore()
- }else ctx.drawImage(crowd,person.sprite*120,ball?200:0,120,200,-h*.3,-h,h*.6,h);
+   ctx.drawImage(atlas,column*width,0,width,68,-w/2,-h*.32,w,h*.34);ctx.restore()
+ }else ctx.drawImage(atlas,column*width,ball?200:0,width,200,-w/2,-h,w,h);
  if(person.waves){
    ctx.save();ctx.translate(-h*.15,-h*.62);ctx.rotate(.52*Math.sin((time-person.entry)*13));
    box(-h*.055,-h*.27,h*.1,h*.3,'#9d5849');box(-h*.05,-h*.34,h*.105,h*.14,'#ffc39b');
    box(h*.04,-h*.29,h*.045,h*.06,'#ffc39b');ctx.restore()
  }
- if(ball&&!ball.origin){const [gx,gy]=grips[person.sprite];ctx.translate((gx/120-.5)*h*.6,(gy/200-1)*h);const r=Math.max(.65,h*.038);ctx.scale(r,r);tomato()}
+ if(ball&&!ball.origin){const [gx,gy]=sprite.grip;ctx.translate((gx-width/2)*h/200,(gy/200-1)*h);const r=Math.max(.65,h*.038);ctx.scale(r,r);tomato()}
  ctx.restore()
 }
 function cowImpactOffset(){
