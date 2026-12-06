@@ -15,6 +15,7 @@ const skipIntro = document.querySelector('#skip-intro');
 const groupPhoto=new Image();groupPhoto.src='assets/images/group-photo.webp';const missedPhoto=new Image();missedPhoto.src='assets/images/missed-photo.webp';
 function screenCanvas(){return document.querySelector('#screen')}
 const screenBlack='#030407';
+const lossFlashDuration=.42;
 const ink='#22263c',night='#22263c',rose='#96545a',brick='#df9388',cream='#f8f9ff',gold='#ffd0bf',red='#f04442',darkRed='#b32942',sky='#95c9ee';
 function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
 function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));ctx.closePath();ctx.fill()}
@@ -564,7 +565,7 @@ document.querySelector('#return-town')?.addEventListener('click',()=>{
 function updateCardActions(){
  if (returnChoice) returnChoice.hidden=mode!=='photo';
  const loss=mode==='over',photoScene=loss||mode==='photo'||mode==='familyPhoto';
- const visible=photoScene||mode==='stageScore';
+ const visible=loss?time-endTime>=lossFlashDuration:photoScene||mode==='stageScore';
  if(cardActions.hidden===visible){
    cardActions.hidden=!visible;cardVersion++;cardFile=null;cardPending=false;cardNote.textContent=''
  }
@@ -1339,8 +1340,8 @@ function photoJustLine(center,y){
  label(text+(justRecord?'　新記録！':''),center,y,10,justRecord?gold:cream);
 }
 function portrait(scale){
- const won=mode==='photo',t=time-endTime,hold=won?.09:.42;
- if(t<hold){box(0,0,320,220,won?'#fff':red);return}
+ const won=mode==='photo',t=time-endTime,hold=won?.09:lossFlashDuration;
+ if(won&&t<hold){box(0,0,320,220,'#fff');return}
  box(0,0,320,220,won?'#000':screenBlack);
  const fraction=Math.min(1,(t-hold)/1.35),shift=Math.round(12*(1-fraction)**2);
  const image=won?groupPhoto:missedPhoto;
@@ -1681,6 +1682,10 @@ function drawCredits(){
 }
 
 function drawResult(){
+ if(mode==='over'&&time-endTime<lossFlashDuration){
+   box(0,-extraHeight/2,256,176+extraHeight,red);
+   return;
+ }
  const resultExtraHeight=Math.max(0,extraHeight);
  const scale=(176+extraHeight)*resultHeightRatio/(176+resultExtraHeight);
  ctx.save();
