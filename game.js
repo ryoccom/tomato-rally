@@ -570,11 +570,34 @@ function updateCardActions(){
    if(blob)cardFile=new File([blob],filename,{type:'image/png'})
  },'image/png')
 }
-function saveCard(){
- if(!cardFile){cardNote.textContent='画像を準備中…';return}
- const link=document.createElement('a'),url=URL.createObjectURL(cardFile);
- link.href=url;link.download=cardFile.name;document.body.append(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);cardNote.textContent='画像を保存しました'
+async function saveCard(){
+ const file = cardFile;
+ if (!file) {
+   cardNote.textContent = '画像を準備中…';
+   return;
+ }
+ const shareData = {files:[file]};
+ if (matchMedia('(any-pointer: coarse)').matches && navigator.canShare?.(shareData)) {
+   cardNote.textContent = '共有メニューで「画像を保存」を選んでください';
+   try {
+     await navigator.share(shareData);
+     return;
+   } catch (error) {
+     if (file !== cardFile) return;
+     if (error.name === 'AbortError') {
+       cardNote.textContent = '';
+       return;
+     }
+   }
+ }
+ const link = document.createElement('a'), url = URL.createObjectURL(file);
+ link.href = url;
+ link.download = file.name;
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 30000);
+ cardNote.textContent = '画像のダウンロードを開始しました'
 }
 document.querySelector('#save-card').onclick=saveCard;
 
