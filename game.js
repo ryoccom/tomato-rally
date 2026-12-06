@@ -535,7 +535,7 @@ function stageScoreCard(extraHeight,scale){
  const top=-extraHeight/2,pictureH=103+extraHeight*.57;
  box(0,top,256,176+extraHeight,screenBlack);
  const pan=stillPhotos.matches?1:ease((time-clearPhotoAt)/1.65),zoom=1+.045*pan;
- resultPicture(256,top,pictureH,scale,height=>{
+ resultPicture(256,top,pictureH-5,scale,height=>{
    ctx.save();ctx.translate(-8*pan,0);ctx.scale(zoom,zoom);
    if(vistas.naturalWidth)drawStageVista(0,0,256,height);
    ctx.restore();
@@ -1345,7 +1345,7 @@ function portrait(scale){
  const fraction=Math.min(1,(t-hold)/1.35),shift=Math.round(12*(1-fraction)**2);
  const image=won?groupPhoto:missedPhoto;
  if(image.complete&&image.naturalWidth){
-   resultPicture(320,won?12:28,won?164:142,scale,height=>{
+   resultPicture(320,won?12:28,won?158:136,scale,height=>{
      const tiles=won?2:1,w=image.width/tiles,h=image.height/tiles,n=won?stainLevel():0;
      const zoom=Math.max(320/w,height/h)*(1+shift/320);
      const dw=w*zoom,dh=h*zoom;
@@ -1417,7 +1417,7 @@ function drawHomeEnding(extraHeight,scale=1){
  const t=time-endTime;
  if(t<.09&&!stillPhotos.matches){box(0,top,256,176+extraHeight,'#fff');return}
  if(familyPhoto.naturalWidth){
-   resultPicture(256,top,119+extraHeight,scale,pictureHeight=>{
+   resultPicture(256,top,114+extraHeight,scale,pictureHeight=>{
      const width=Math.max(256,pictureHeight*familyPhoto.width/familyPhoto.height);
      const height=width*familyPhoto.height/familyPhoto.width;
      ctx.drawImage(familyPhoto,(256-width)/2,(pictureHeight-height)*.5,width,height);
