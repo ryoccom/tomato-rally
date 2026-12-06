@@ -819,7 +819,9 @@ function catchTowel(direction){
  if(!visit||visit.caught||direction!==(visit.side<0?'Left':'Right'))return;
  const t=time-visit.entry;
  if(t<1.2||t>2.2)return;
- visit.caught=true;towelWipe={index:hits-1,start:time,rubs:0};hits=Math.max(0,hits-1);recoveryChime()
+ visit.caught=true;
+ towelWipe={index:hits-1,start:time,rubs:0,chimed:false};
+ hits=Math.max(0,hits-1)
 }
 function drawTowel(x,y,size,tilt){
  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(size,size);
@@ -837,14 +839,29 @@ function towelCloth(){
  box(-5,4,8,1,'#438fab');
 }
 const stainCorners=[[13,22],[244,152],[242,23],[14,151]];
+const wipeContactTime = .16, wipeStrokeTime = .32, wipeStrokeCount = 3;
+const wipeFinishTime = wipeContactTime + wipeStrokeTime * wipeStrokeCount;
+const wipeExitTime = .23;
+function updateTowelWipe(){
+ if (!towelWipe) return;
+ const elapsed = time - towelWipe.start;
+ if (towelWipe.rubs < wipeStrokeCount && elapsed >= wipeContactTime + wipeStrokeTime * towelWipe.rubs) {
+   towelRubSound(towelWipe.rubs);
+   towelWipe.rubs++;
+ }
+ if (!towelWipe.chimed && elapsed >= wipeFinishTime) {
+   towelWipe.chimed = true;
+   recoveryChime();
+ }
+ if (elapsed >= wipeFinishTime + wipeExitTime) towelWipe = null;
+}
 function renderTowelWipe(){
  const wipe=towelWipe;
  if(!wipe)return;
  const age=time-wipe.start;
- if(age>=1.35){towelWipe=null;return}
  const [x,y]=stainCorners[wipe.index],side=x<128?1:-1;
- const sweep=Math.max(0,Math.min(3,(age-.16)/.32));
- const stroke=Math.min(2,Math.floor(sweep)),t=ease(sweep-stroke);
+ const sweep=Math.max(0,Math.min(wipeStrokeCount,(age-wipeContactTime)/wipeStrokeTime));
+ const stroke=Math.min(wipeStrokeCount-1,Math.floor(sweep)),t=ease(sweep-stroke);
  const forward=stroke%2===0;
  const along=forward?t:1-t;
  const handX=x+side*(-32+along*82),handY=y+30-25*stroke-25*t;
@@ -855,7 +872,7 @@ function renderTowelWipe(){
  ctx.rect(-55,-60,110,rowTop+60);
  ctx.rect(forward?edge:-55,rowTop,forward?55-edge:edge+55,35);
  ctx.clip();ctx.scale(side,1);splat(0,0,1.9);ctx.restore();
- const contact=ease(age/.16),exit=ease((age-1.12)/.23);
+ const contact=ease(age/wipeContactTime),exit=ease((age-wipeFinishTime)/wipeExitTime);
  ctx.save();ctx.globalAlpha=1-exit;
  ctx.translate(handX+side*(1-contact)*35,handY+18*(1-contact)-15*exit);
  ctx.rotate(side*(-.15+.25*(forward?t:1-t)));ctx.scale(side*(.7+.3*contact),.7+.3*contact);
@@ -864,12 +881,12 @@ function renderTowelWipe(){
  ctx.restore()
 }
 function recoveryChime(){
- if(muted||!audio)return;
+ if(muted||audio?.state!=='running')return;
  const now=audio.currentTime;
- [784,988,1319,1568].forEach((pitch,i)=>{
-   const start=now+i*.065, end=start+(i===3?.28:.16);
+ [988,1319,1568,2093].forEach((pitch,i)=>{
+   const start=now+i*.065, end=start+(i===3?.42:.18);
    const bell=audio.createOscillator(), volume=audio.createGain();
-   bell.type='triangle';bell.frequency.value=pitch;
+   bell.type=i===3?'sine':'triangle';bell.frequency.value=pitch;
    volume.gain.setValueAtTime(.0001,start);
    volume.gain.exponentialRampToValueAtTime(.075,start+.008);
    volume.gain.exponentialRampToValueAtTime(.0001,end);
@@ -877,12 +894,22 @@ function recoveryChime(){
    bell.start(start);bell.stop(end);
  })
 }
-function towelRubSound(){
- if(muted||!audio||audio.state!=='running')return;
+function towelRubSound(stroke){
+ if(muted||audio?.state!=='running')return;
  const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
- osc.type='triangle';osc.frequency.setValueAtTime(960,now);osc.frequency.exponentialRampToValueAtTime(1550,now+.035);osc.frequency.exponentialRampToValueAtTime(740,now+.105);
- gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.014);gain.gain.exponentialRampToValueAtTime(.001,now+.11);
- osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.12)
+ const filter=audio.createBiquadFilter();
+ const pitch=[700,820,760][stroke];
+ filter.type='lowpass';
+ filter.frequency.setValueAtTime(2300,now);
+ osc.type='sawtooth';
+ osc.frequency.setValueAtTime(pitch,now);
+ osc.frequency.exponentialRampToValueAtTime(pitch*1.75,now+.048);
+ osc.frequency.exponentialRampToValueAtTime(pitch*.78,now+.15);
+ gain.gain.setValueAtTime(.001,now);
+ gain.gain.exponentialRampToValueAtTime(.052,now+.02);
+ gain.gain.exponentialRampToValueAtTime(.001,now+.16);
+ osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);
+ osc.start(now);osc.stop(now+.17)
 }
 
 function drawTowelMother(){
@@ -938,7 +965,7 @@ function update(dt){
  }
  if(mode==='plaza'&&plazaLine===4&&time>=shutterAt){takePhoto();return}if(mode==='intro'&&line===dialogue.length-1&&time-spokenAt>=9.3){showTitle();return}if(mode!=='play')return;
  updateView(dt);
- if(towelWipe&&towelWipe.rubs<3&&time-towelWipe.start>=.16+.32*towelWipe.rubs){towelWipe.rubs++;towelRubSound()}
+ updateTowelWipe();
  if(cow&&cow.exitAt!==null){
    cow.age+=dt;age+=dt;resolveThrows();
    if(mode==='play'&&volley[0].done){cow=null;guest.exit=time;age=-1;next=elapsed+interval()}
