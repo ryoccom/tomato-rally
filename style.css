@@ -112,8 +112,19 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
 .arcade-marquee{display:none}
 @media(min-width:780px) and (min-height:620px) and (hover:hover) and (pointer:fine){
  body{
+  isolation:isolate;
+  background:linear-gradient(#11192a 34svh,#0a1020 100%);
+ }
+ body::before{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  inset:0 0 auto;
+  height:34svh;
+  pointer-events:none;
   background:
-   radial-gradient(ellipse at 50% 28%,#293650 0%,#131b2f 55%,#0a1020 100%);
+   linear-gradient(#0a19383b 0%,#11192a52 65%,#11192a 100%),
+   url("assets/images/rush-sky.webp") center 54%/cover no-repeat;
  }
  .arcade-cabinet{
   --rail:clamp(24px,4vw,42px);
@@ -121,16 +132,19 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
   position:relative;
   isolation:isolate;
   width:min(calc(100vw - 48px),calc(clamp(450px,(100svh - 330px)*1.4545,760px) + 2*var(--rail)));
-  margin:14px auto 16px;
+  min-height:calc(100svh - 14px);
+  align-self:start;
+  margin:14px auto 0;
   padding:12px var(--rail) 16px;
   border:4px solid #101725;
-  border-radius:12px 12px 5px 5px;
+  border-bottom:0;
+  border-radius:12px 12px 0 0;
   background:linear-gradient(90deg,
    #8c283c 0 5px,#ee6860 5px 12px,#bf3849 12px 18px,#17243b 18px 22px,
    #293850 22px calc(100% - 22px),
    #17243b calc(100% - 22px) calc(100% - 18px),#bf3849 calc(100% - 18px) calc(100% - 12px),
    #ee6860 calc(100% - 12px) calc(100% - 5px),#8c283c calc(100% - 5px));
-  box-shadow:inset 0 4px #51637c,inset 0 -6px #1a263d,0 7px #090e19,0 17px 35px #070c19;
+  box-shadow:inset 0 4px #51637c,0 0 26px #070c19;
  }
  .arcade-cabinet main,body.expanded .arcade-cabinet main{width:100%;padding:0}
  .arcade-marquee{
