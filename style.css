@@ -15,9 +15,8 @@ canvas{aspect-ratio:16/11;touch-action:manipulation}
 
 
 }
-header{justify-content:flex-end}#sound{position:fixed;z-index:3;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));min-height:44px}
+header{justify-content:flex-end}
 
-@media(orientation:portrait) and (max-width:700px){#sound{padding:7px 10px}}
 .game-window{position:relative}
 #start.title-start{position:absolute;top:54%;left:50%;transform:translateX(-50%);min-width:6.8em;min-height:0;padding:.22em 1em .3em;background:#172641;color:white;border:2px solid white;box-shadow:3px 3px #d84445;font: bold clamp(16px,3vw,25px) var(--rally-pixel,RallyPixel),monospace;letter-spacing:.12em}
 @media(orientation:portrait) and (max-width:700px){canvas{aspect-ratio:256/224;max-height:50svh;width:100%;height:min(87.5vw,50svh)}}
@@ -28,11 +27,11 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 #health{display:flex;gap:3px;margin-left:auto}#health[hidden]{display:none}#health svg{width:clamp(15px,3.8vw,21px);height:auto;fill:#ed434c}#health .spent{filter:grayscale(1);opacity:.34}.pad button:nth-child(1){grid-area:1/2}.pad button:nth-child(2){grid-area:2/1}.pad button:nth-child(3){grid-area:3/2}.pad button:nth-child(4){grid-area:2/3}
 #pad-ok{grid-area:2/2;border-radius:50%;background:#cd3545;color:#fff;font-family:var(--rally-pixel,RallyPixel),monospace;font-weight:bold;font-size:1rem;min-height:36px}
 #pad-ok:disabled{background:#303744;color:#a6aebf}
-@media(max-height:530px) and (min-width:650px){.pad{display:grid;position:fixed;right:8px;bottom:55px;grid-template-columns:repeat(3,42px)}main{width:min(60vw,calc((100svh - 105px)*1.4545))}}
-#skip-intro{position:absolute;right:3%;bottom:calc(38% + 12px);min-height:36px;padding:5px 12px;border-radius:4px;background:rgba(12,18,31,.82);color:white;font-size:14px}@media(pointer:coarse){#skip-intro{min-height:44px}}#access-controls{position:fixed;z-index:3;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center}
-#access-controls{gap:9px}
-#access-controls #sound{position:static;min-width:84px}
-#access-controls button{min-width:56px;min-height:54px;padding:10px 13px;font-size:19px;line-height:1}
+@media(max-height:530px) and (min-width:650px){.game-controls{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}main{width:min(60vw,calc((100svh - 105px)*1.4545))}}
+#skip-intro{position:absolute;right:3%;bottom:calc(38% + 12px);min-height:36px;padding:5px 12px;border-radius:4px;background:rgba(12,18,31,.82);color:white;font-size:14px}@media(pointer:coarse){#skip-intro{min-height:44px}}.game-controls{display:grid;justify-content:center;gap:8px}
+#access-controls{display:flex;justify-content:center;gap:9px;align-items:center}
+#access-controls #sound{min-width:84px}
+#access-controls button{min-width:56px;min-height:44px;padding:8px 12px;font-size:19px;line-height:1}
 #access-controls #pause-game{font-size:23px}
 .pad-spacer{visibility:hidden;pointer-events:none;font:inherit;padding:7px}
 #pause-menu{color:white;background:#141b2d;border:0;text-align:center;padding:22px 26px;font:inherit}
@@ -47,7 +46,6 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
  #pad-ok{font-size:20px}
  #skip-intro{min-height:44px}
 }
-@media(max-height:530px) and (min-width:650px){.pad{bottom:72px}}
 #continue-route{position:absolute;top:54%;left:71%;transform:translateX(-50%);background:#172641;color:white;border:2px solid white;box-shadow:3px 3px #d84445;font:bold clamp(16px,3vw,25px) var(--rally-pixel,RallyPixel),monospace;padding:.22em .6em .3em;white-space:nowrap}
 .game-window:has(#continue-route:not([hidden])) #start.title-start{left:29%}
 #start.title-start.title-selected,#continue-route.title-selected,#rank-open.title-selected{outline:3px solid #ffe5a0;outline-offset:2px}
@@ -60,7 +58,7 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 #route-meter{position:relative;flex:1 1 0;max-width:300px;min-width:24px;height:30px;margin:auto}
 #route-meter[hidden]{display:none}.route-track{position:absolute;left:7px;right:13px;top:22px;height:4px;background:#454a60}.route-fill{display:block;width:var(--distance,0%);height:100%;background:#ffcd69}
 .route-runner{position:absolute;left:var(--distance,0%);bottom:1px;transform:translateX(-50%)}
-#route-meter canvas{display:block;width:15px;height:20px;max-height:none;aspect-ratio:auto;image-rendering:pixelated;background:transparent;outline:0;box-shadow:none}
+#route-meter canvas{display:block;width:18px;height:24px;max-height:none;aspect-ratio:auto;image-rendering:pixelated;background:transparent;outline:0;box-shadow:none}
 .route-flag{position:absolute;right:0;bottom:6px;width:13px;height:19px}
 #pause-menu{font:16px var(--rally-pixel,RallyPixel),monospace;color:#fff;background:#172641;border:2px solid #fff;box-shadow:4px 4px #d84445;padding:20px 24px;max-width:92vw}
 #pause-menu h2{font:bold 22px var(--rally-pixel,RallyPixel),monospace;letter-spacing:.12em;color:#ffda80;margin:0 0 14px}
@@ -75,7 +73,8 @@ footer:has(#status:empty):not(:has(#start:not([hidden]))){display:none}
 body.stage-result main>header{min-height:44px;height:44px;background:#22263c}
 @media(min-width:701px),(orientation:landscape){html{scrollbar-gutter:stable}body{align-items:center}}
 @media(orientation:portrait) and (max-width:700px){
- .pad,body.expanded .pad{grid-template-rows:0 var(--key) 0;row-gap:0;margin-bottom:calc(clamp(60px,10svh,94px) + 24px)}
+ .game-controls{margin-top:auto}
+ .pad,body.expanded .pad{grid-template-rows:0 var(--key) 0;row-gap:0;margin:0}
 }
 body.loss-result main>header{background:#22263c}
 body{background:#22263c}
@@ -89,3 +88,7 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
 }
 #photo-picker{text-align:center;margin:4px}
 #photo-picker button[aria-pressed="true"]{color:#ffda80;outline:1px solid currentColor}
+.game-controls[hidden]{display:none}
+@media(hover:hover) and (pointer:fine) and (min-height:531px){
+ .game-controls{margin-top:18px}
+}
