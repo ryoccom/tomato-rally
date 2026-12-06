@@ -957,11 +957,7 @@ function update(dt){
  // The same clock drives forward travel, street actors, windups and ball flight.
  if(mode==='play'&&hard)dt*=hardPlayRate;
  time+=dt;
- if(mode==='familyPhoto'){
-   const age=time-endTime;
-   music.volume=.55*Math.max(0,Math.min(1,(6-age)/1.5));
-   if(age>=6)startCredits()
- }
+ if(mode==='familyPhoto'&&time-endTime>=familyPhotoHold)startCredits();
  if(mode==='credits'){
    updateCredits(dt);
    return
@@ -1623,7 +1619,26 @@ ctx.save();ctx.translate(0,-extraHeight/2);box(0,0,34,12,ink);label((hard?'H '+(
 
 const musicTracks = ['assets/audio/track-01.webm', 'assets/audio/track-02.webm', 'assets/audio/track-03.webm', 'assets/audio/track-04.webm', 'assets/audio/track-05.webm', 'assets/audio/track-06.webm', 'assets/audio/track-07.webm', 'assets/audio/track-08.webm', 'assets/audio/track-09.webm'];
 const music = new Audio();
-music.volume = 0.55;
+const musicVolume = .55, familyPhotoHold = 6;
+const finaleLeadFade = .65, familyPhotoFade = 1.5, creditsFadeIn = 1.1;
+music.volume = musicVolume;
+let musicGain = null, musicStartedAt = 0, finaleFadeAt = null;
+
+function connectMusicGain(){
+ if (musicGain || audio?.state !== 'running') return;
+ try {
+   const gain = audio.createGain();
+   gain.gain.value = musicVolume;
+   audio.createMediaElementSource(music).connect(gain);
+   gain.connect(audio.destination);
+   music.volume = 1;
+   musicGain = gain;
+ } catch {}
+}
+function setMusicVolume(level){
+ if (musicGain) musicGain.gain.value = level;
+ else if (music.volume !== level) music.volume = level;
+}
 music.addEventListener('playing', () => {
  if (mode !== 'credits' || currentMusic !== 8) return;
  // If playback first becomes available after the visual timer starts, catch up
@@ -1656,15 +1671,39 @@ function syncMusic() {
   const rate=hard&&mode==='play'?hardPlayRate:1;
   if(music.defaultPlaybackRate!==rate)music.defaultPlaybackRate=rate;
   if(music.playbackRate!==rate)music.playbackRate=rate;
-  if (track === currentMusic) return;
-  currentMusic = track;
-  music.pause();
-  music.volume=.55;
-  if (track < 0) return;
-  music.src = musicTracks[track];
-  music.preservesPitch=true;music.playbackRate=rate;
-  music.loop = track < 4;
-  if (!muted || mode==='home' || mode==='familyPhoto' || mode==='credits') music.play().catch(() => {});
+
+  const atHome = mode === 'home' || mode === 'familyPhoto';
+  if (atHome || mode === 'credits') connectMusicGain();
+  if (atHome && currentMusic >= 0 && currentMusic !== track && !music.ended &&
+      (!music.paused || finaleFadeAt !== null) && !muted) {
+    finaleFadeAt ??= time;
+    const elapsed = time - finaleFadeAt;
+    if (elapsed < finaleLeadFade) {
+      setMusicVolume(musicVolume * (1 - ease(elapsed / finaleLeadFade)));
+      return;
+    }
+  }
+  finaleFadeAt = null;
+
+  let level = musicVolume;
+  if (mode === 'credits') {
+    level *= ease(creditsTime() / creditsFadeIn);
+  } else if (atHome) {
+    const fadeIn = track === currentMusic ? ease((time - musicStartedAt) / .35) : 0;
+    const fadeOut = mode === 'familyPhoto' ? ease((familyPhotoHold - (time - endTime)) / familyPhotoFade) : 1;
+    level *= Math.min(fadeIn, fadeOut);
+  }
+  setMusicVolume(level);
+  if (track !== currentMusic) {
+    currentMusic = track;
+    musicStartedAt = time;
+    music.pause();
+    if (track < 0) return;
+    music.src = musicTracks[track];
+    music.preservesPitch=true;music.playbackRate=rate;
+    music.loop = track < 4;
+    if (!muted || atHome || mode==='credits') music.play().catch(() => {});
+  }
 }
 function resumeMusic() {
   if (sharePreview || pauseMenu.open) return;
