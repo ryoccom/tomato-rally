@@ -508,8 +508,7 @@ function finishStage(){
  saveRoute(sharePreview ? stage : hard ? Math.max(0,stage-1) : stage);
  if(!hard&&stage===4){clearedFifth=true;try{localStorage.setItem(fifthClearKey,'1')}catch{}}
  clearPhotoAt=time;mode='stageScore';beep(560,840,.18);start.hidden=true;msg.textContent=''}
-const clearPortraits=['assets/images/clear-portrait-1.webp','assets/images/clear-portrait-2.webp','assets/images/clear-portrait-3.webp','assets/images/clear-portrait-4.webp'].map(src=>{const image=new Image();image.src=src;return image});
-const clearCardPortraits = [1, 2, 3, 4].map(number => {
+const clearPortraits = [1, 2, 3, 4].map(number => {
  const image = new Image();
  image.src = `assets/images/clear-card-mina-${number}.webp`;
  return image;
@@ -527,7 +526,7 @@ function stageScoreCard(){
  ctx.save();ctx.translate(-8*pan,top);ctx.scale(zoom,zoom);
  if(vistas.naturalWidth)drawStageVista(0,0,256,pictureH);
  ctx.restore();
- const frame = clearCardPortraits[Math.min(hits, 3)];
+ const frame = clearPortraits[Math.min(hits, 3)];
  if (frame.naturalWidth) {
    const width = pictureH * frame.naturalWidth / frame.naturalHeight;
    ctx.drawImage(frame, 242 - width - 2 * pan, top, width, pictureH);
@@ -557,7 +556,7 @@ function updateCardActions(){
    cardActions.hidden=!visible;cardVersion++;cardFile=null;cardPending=false;cardNote.textContent=''
  }
  if(!visible||cardPending||cardFile||time-(photoScene?endTime:clearPhotoAt)<(mode==='familyPhoto'?3.4:loss?1.8:photoScene?1.5:.65))return;
- const portrait=loss?missedPhoto:photoScene?(hard?familyPhoto:groupPhoto):clearCardPortraits[Math.min(hits,3)];
+ const portrait=loss?missedPhoto:photoScene?(hard?familyPhoto:groupPhoto):clearPortraits[Math.min(hits,3)];
  if(!portrait.naturalWidth||(!photoScene&&!vistas.naturalWidth))return;
  const version=cardVersion,filename=(loss?'Tomatina-GameOver-'+(hard?'Home':'Out')+'-'+(stage+1):'Tomatina-Stage-'+(hard?'10':'05'))+'-'+score+'.png';
  cardPending=true;
@@ -888,7 +887,7 @@ function recoveryChime(){
    const bell=audio.createOscillator(), volume=audio.createGain();
    bell.type=i===3?'sine':'triangle';bell.frequency.value=pitch;
    volume.gain.setValueAtTime(.0001,start);
-   volume.gain.exponentialRampToValueAtTime(.075,start+.008);
+   volume.gain.exponentialRampToValueAtTime(.15,start+.008);
    volume.gain.exponentialRampToValueAtTime(.0001,end);
    bell.connect(volume);volume.connect(audio.destination);
    bell.start(start);bell.stop(end);
@@ -906,7 +905,7 @@ function towelRubSound(stroke){
  osc.frequency.exponentialRampToValueAtTime(pitch*1.75,now+.048);
  osc.frequency.exponentialRampToValueAtTime(pitch*.78,now+.15);
  gain.gain.setValueAtTime(.001,now);
- gain.gain.exponentialRampToValueAtTime(.052,now+.02);
+ gain.gain.exponentialRampToValueAtTime(.11,now+.02);
  gain.gain.exponentialRampToValueAtTime(.001,now+.16);
  osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);
  osc.start(now);osc.stop(now+.17)
@@ -929,7 +928,22 @@ function drawFlyingTowel(){
  drawTowel(startX+(128+side*43-startX)*t,startY+(123-startY)*t-27*Math.sin(Math.PI*t),.45+1.1*t,Math.sin(t*7)*.23)
 }
 
+function playDirectionClick(){
+ if (muted || audio?.state !== 'running') return;
+ const now = audio.currentTime;
+ const click = audio.createOscillator(), gain = audio.createGain();
+ click.type = 'triangle';
+ click.frequency.setValueAtTime(880, now);
+ click.frequency.exponentialRampToValueAtTime(520, now + .035);
+ gain.gain.setValueAtTime(.06, now);
+ gain.gain.exponentialRampToValueAtTime(.0001, now + .045);
+ click.connect(gain);
+ gain.connect(audio.destination);
+ click.start(now);
+ click.stop(now + .048);
+}
 function move(d){if(d!=="Left"&&d!=="Right")return;if(mode==='intro'&&d==='Right'){showTitle();return}if(mode==='titleCard'){cycleTitle(d);return}if(mode==='map'){choose(d);return}if(mode!=='play')return;
+ playDirectionClick();
  if(towelVisit){catchTowel(d);viewTargetX=d==='Right'?3:-3;viewHoldUntil=time+.16;return}
  if(cow&&cow.exitAt===null)return;
  viewTargetX=d==='Right'?3:-3;viewHoldUntil=time+.16;
@@ -1118,7 +1132,7 @@ function drawStageVista(x,y,width,height){
    ctx.drawImage(homeHill,(homeHill.width-sw)/2,(homeHill.height-sh)*.65,sw,sh,x,y,width,height);return
  }
  const district=Math.max(0,destination);
- if(district>=1&&district<=3){distantBackdrop(x,y,width,height,(district%3)*512,Math.floor(district/3)*512,district!==3);return}
+ if(district>=1&&district<=3){distantBackdrop(x,y,width,height,district);return}
  // The sprite sheet has a dark divider along the edge of each cell.
  const tileWidth=508,tileHeight=484;
  const scale=Math.max(width/tileWidth,height/tileHeight);
@@ -1131,23 +1145,39 @@ function drawStageVista(x,y,width,height){
  ctx.drawImage(vistas,sx,sy,sw,sh,x,y,width,height);
  ctx.restore()
 }
-function distantBackdrop(x,y,width,height,tileX,tileY,useLeftEdge){
- // Keep the tower at its original proportions and extend the distant hills to fill the horizon.
- const cellInset=2, tileWidth=512-2*cellInset, tileHeight=484, stripWidth=138;
- const scale=height/tileHeight, panoramaWidth=tileWidth*scale,strip=stripWidth*scale;
- const sourceX=tileX+cellInset, sourceY=tileY+cellInset;
- const left=x+(width-panoramaWidth)*.5;
- ctx.save();ctx.beginPath();ctx.rect(x,y,width,height);ctx.clip();
- for(const side of [-1,1]){
-   const edge=side<0?left:left+panoramaWidth;
-   for(let i=0;i*strip<Math.max(0,(width-panoramaWidth)/2);i++){
-     ctx.save();ctx.translate(edge+side*i*strip,y);ctx.scale(side,1);
-     if(i%2===(useLeftEdge&&side<0?1:0)){ctx.translate(strip,0);ctx.scale(-1,1)}
-     ctx.drawImage(vistas,sourceX+(useLeftEdge&&side<0?0:tileWidth-stripWidth),sourceY,stripWidth,tileHeight,0,0,strip+.3,height);ctx.restore()
+const distantPanoramas = new Map();
+function distantBackdrop(x,y,width,height,district){
+ const tileWidth = 508, tileHeight = 484, stripWidth = 138;
+ const sourceWidth = width * tileHeight / height;
+ const strips = Math.max(0, Math.ceil((sourceWidth - tileWidth) / (2 * stripWidth)));
+ let panorama = distantPanoramas.get(district);
+ if (!panorama || panorama.width < tileWidth + 2 * strips * stripWidth) {
+   // Join the strips at integer pixels before scaling the panorama as one image.
+   const sourceX = (district % 3) * 512 + 2;
+   const sourceY = Math.floor(district / 3) * 512 + 2;
+   const centerX = strips * stripWidth;
+   panorama = document.createElement('canvas');
+   panorama.width = tileWidth + 2 * centerX;
+   panorama.height = tileHeight;
+   const pen = panorama.getContext('2d');
+   pen.imageSmoothingEnabled = false;
+   pen.drawImage(vistas, sourceX, sourceY, tileWidth, tileHeight, centerX, 0, tileWidth, tileHeight);
+   for (const side of [-1, 1]) {
+     const useLeftEdge = side < 0 && district !== 3;
+     const stripSourceX = useLeftEdge ? sourceX : sourceX + tileWidth - stripWidth;
+     for (let i = 0; i < strips; i++) {
+       const left = side < 0 ? centerX - (i + 1) * stripWidth : centerX + tileWidth + i * stripWidth;
+       const mirror = i % 2 === (side < 0 && !useLeftEdge ? 1 : 0);
+       pen.save();
+       pen.translate(left + (mirror ? stripWidth : 0), 0);
+       if (mirror) pen.scale(-1, 1);
+       pen.drawImage(vistas, stripSourceX, sourceY, stripWidth, tileHeight, 0, 0, stripWidth, tileHeight);
+       pen.restore();
+     }
    }
+   distantPanoramas.set(district, panorama);
  }
- ctx.drawImage(vistas,sourceX,sourceY,tileWidth,tileHeight,left,y,panoramaWidth,height);
- ctx.restore()
+ ctx.drawImage(panorama, (panorama.width - sourceWidth) / 2, 0, sourceWidth, tileHeight, x, y, width, height);
 }
 function plazaHorizon(travel){
  if(!plazaSkyline.naturalWidth)return;
