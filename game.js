@@ -14,6 +14,7 @@ const ctx=screenCanvas().getContext('2d'), start=document.querySelector('#start'
 const skipIntro = document.querySelector('#skip-intro');
 const groupPhoto=new Image();groupPhoto.src='assets/images/group-photo.webp';const missedPhoto=new Image();missedPhoto.src='assets/images/missed-photo.webp';
 function screenCanvas(){return document.querySelector('#screen')}
+const screenBlack='#030407';
 const ink='#22263c',night='#22263c',rose='#96545a',brick='#df9388',cream='#f8f9ff',gold='#ffd0bf',red='#f04442',darkRed='#b32942',sky='#95c9ee';
 function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
 function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));ctx.closePath();ctx.fill()}
@@ -523,7 +524,7 @@ let lossLine=0,nextLossLine=0;
 try{const saved=Number(localStorage.getItem(lossKey));if(Number.isInteger(saved)&&saved>=0&&saved<lossLines.length)nextLossLine=saved}catch{}
 function stageScoreCard(){
  const top=-extraHeight/2,pictureH=103+extraHeight*.57;
- box(0,top,256,176+extraHeight,'#101624');
+ box(0,top,256,176+extraHeight,screenBlack);
  ctx.save();ctx.beginPath();ctx.rect(0,top,256,pictureH);ctx.clip();
  const pan=stillPhotos.matches?1:ease((time-clearPhotoAt)/1.65),zoom=1+.045*pan;
  ctx.save();ctx.translate(-8*pan,top);ctx.scale(zoom,zoom);
@@ -1300,7 +1301,7 @@ let plazaLine=0;
 function stainLevel(){return hits<2?hits:hits===4?3:2}
 function drawPlaza(){
  const top=-extraHeight/2, h=110+extraHeight*.55;
- ctx.fillStyle='#070910';ctx.fillRect(0,top,256,176+extraHeight);
+ ctx.fillStyle=screenBlack;ctx.fillRect(0,top,256,176+extraHeight);
  const pan=stillPhotos.matches?1:ease(Math.min(1,(time-endTime)/2.6));
  ctx.save();ctx.beginPath();ctx.rect(0,top,256,h);ctx.clip();
  const scene=plazaSkyline;
@@ -1329,7 +1330,7 @@ function photoJustLine(center,y){
 function portrait(){
  const won=mode==='photo',t=time-endTime,hold=won?.09:.42;
  if(t<hold){box(0,0,320,220,won?'#fff':red);return}
- box(0,0,320,220,won?'#000':ink);
+ box(0,0,320,220,won?'#000':screenBlack);
  const fraction=Math.min(1,(t-hold)/1.35),shift=Math.round(12*(1-fraction)**2);
  const image=won?groupPhoto:missedPhoto;
  ctx.save();ctx.beginPath();ctx.rect(0,won?12:49,320,won?164:121);ctx.clip();
@@ -1383,7 +1384,7 @@ const homeTalk=[
 ];
 function drawHomeEnding(){
  const top=-extraHeight/2,h=112+extraHeight*.52;
- box(0,top,256,176+extraHeight,'#080911');
+ box(0,top,256,176+extraHeight,screenBlack);
  if(mode==='home'){
    if(roomArt.naturalWidth)ctx.drawImage(roomArt,0,top,256,h);
    ctx.save();ctx.translate(0,top);ctx.scale(256/1152,h/576);
@@ -1405,7 +1406,7 @@ function drawHomeEnding(){
    const shift=stillPhotos.matches?0:7*(1-ease(t/.8));
    ctx.drawImage(familyPhoto,4+shift,top+(130+extraHeight-height)/2,width,height)
  }
- box(0,119+extraHeight/2,256,58,'#080911');
+ box(0,119+extraHeight/2,256,58,screenBlack);
  photoJustLine(128,130+extraHeight/2);
  label('HI SCORE  '+String(best).padStart(5,'0'),128,142+extraHeight/2,9,newRecord?recordColor():gold);
  label(scoreText(),128,155+extraHeight/2,12,cream);
@@ -1595,7 +1596,7 @@ const waveFrames=[0,1,2].map(pose=>{
 });
 function drawCredits(){
  const top=-extraHeight/2,height=176+extraHeight,mid=top+height/2,t=creditsTime(),g=rollGame;
- box(0,top,256,height,'#080911');
+ box(0,top,256,height,screenBlack);
  if(t>=creditsBoardAt){drawMemoryBoard(top,height,t);return}
  if(t>=creditScrollEnd){
    const age=t-creditScrollEnd;
@@ -1666,7 +1667,7 @@ function draw(){continueRoute.hidden=mode!=='titleCard'||!routeSave;document.bod
  const hideScore=mode==='stageScore'||mode==='intro'||mode==='titleCard'||mode==='over'||mode==='photo'||mode==='plaza'||mode==='home'||mode==='familyPhoto'||mode==='credits';const inRoll=mode==='credits',hideHealth=inRoll?creditsTime()>=creditScrollEnd:hideScore;
  const lives=inRoll?rollGame.lives:Math.max(0,5-hits);
  if(health.hidden!==hideHealth||shownHP!==lives)showHealth(hideHealth,lives);if(pageScore.hidden!==hideScore)pageScore.hidden=hideScore;
- if(!hideScore&&pageScore.textContent!==scoreText())pageScore.textContent=scoreText();ctx.setTransform(screenScale,0,0,screenScale,0,0);ctx.save();ctx.resetTransform();ctx.fillStyle=ink;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();ctx.translate(0,extraHeight/2);ctx.imageSmoothingQuality='medium';ctx.imageSmoothingEnabled=true;if(mode==='credits'){drawCredits();return}if(mode==='home'||mode==='familyPhoto'){drawHomeEnding();return}
+ if(!hideScore&&pageScore.textContent!==scoreText())pageScore.textContent=scoreText();ctx.setTransform(screenScale,0,0,screenScale,0,0);ctx.save();ctx.resetTransform();ctx.fillStyle=screenBlack;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();ctx.translate(0,extraHeight/2);ctx.imageSmoothingQuality='medium';ctx.imageSmoothingEnabled=true;if(mode==='credits'){drawCredits();return}if(mode==='home'||mode==='familyPhoto'){drawHomeEnding();return}
  if(mode==='stageScore'){stageScoreCard();return}if(mode==='plaza'){drawPlaza();return}if(mode==='titleCard'){titleCard();return}if(mode==='intro'){bedroom();return}if(mode==='map'){ctx.save();ctx.scale(.5,.5);mapScreen();ctx.restore();return}if(mode==='photo'||mode==='over'){ctx.save();ctx.scale(.8,.8);ctx.imageSmoothingEnabled=true;portrait();ctx.restore();return}ctx.save();ctx.translate(128-viewX+cowImpactOffset(),88);
  ctx.scale(1+extraHeight/235,1+extraHeight/235);ctx.scale(1.12,1.12);ctx.translate(-128,-88);
  street(mode==='play'?elapsed*.75:0);drawRestingCow();drawFlyingTowel();if(age>=0)volley.slice().reverse().forEach(projectile);ctx.restore();
