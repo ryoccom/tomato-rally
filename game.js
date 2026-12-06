@@ -1,6 +1,7 @@
 const entry = document.body.dataset.entry;
 const keyboardHint = document.querySelector('#keyboard-hint');
 const keyboardHintKey = 'tomato-rally.keyboard-hint.v1';
+const desktopKeyboardLayout = matchMedia('(width > 780px) and (hover:hover) and (pointer:fine)');
 const practiceMode = entry === 'practice' || entry === 'boss-home';
 const sharePreview = entry === 'share';
 const progressPrefix = entry === 'main' ? 'tomato-rally'
@@ -1647,7 +1648,7 @@ function drawCredits(){
  ctx.restore();
 
  if(t<5){
-   if(matchMedia('(pointer: coarse), (max-width: 700px)').matches){
+   if(matchMedia('(pointer: coarse), (max-width: 780px)').matches){
      const gap=11+Math.round(2*Math.sin(t*5)),y=rollFloor()-8;
      ctx.save();ctx.globalAlpha=Math.min(1,5-t);
      for(const side of [-1,1]){
@@ -1906,6 +1907,15 @@ document.querySelectorAll('[data-dir]').forEach(b=>{
 });
 const splash=document.querySelector('#boot-screen');
 document.querySelector('main').inert=true;
+function showKeyboardHint(){
+ if (!keyboardHint || !desktopKeyboardLayout.matches || !['intro','titleCard','map'].includes(mode)) return;
+ try {
+   if (localStorage.getItem(keyboardHintKey) === '1') return;
+   localStorage.setItem(keyboardHintKey, '1');
+ } catch {}
+ keyboardHint.hidden = false;
+}
+desktopKeyboardLayout.addEventListener('change', showKeyboardHint);
 let chimeStarted=false;
 function launchWithChime(){
  if(chimeStarted)return;
@@ -1943,16 +1953,7 @@ function launchWithChime(){
    startStage();
   } else {
    intro();
-   if (keyboardHint && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    try {
-     if (localStorage.getItem(keyboardHintKey) !== '1') {
-      keyboardHint.hidden = false;
-      localStorage.setItem(keyboardHintKey, '1');
-     }
-    } catch {
-     keyboardHint.hidden = false;
-    }
-   }
+   showKeyboardHint();
   }
   last = performance.now();
  }, 620)
