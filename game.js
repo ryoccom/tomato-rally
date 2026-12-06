@@ -1,4 +1,6 @@
 const entry = document.body.dataset.entry;
+const keyboardHint = document.querySelector('#keyboard-hint');
+const keyboardHintKey = 'tomato-rally.keyboard-hint.v1';
 const practiceMode = entry === 'practice' || entry === 'boss-home';
 const sharePreview = entry === 'share';
 const progressPrefix = entry === 'main' ? 'tomato-rally'
@@ -625,6 +627,7 @@ function moveStartToFooter(){
  start.classList.remove('title-start');
 }
 function startStage(nearBoss = false){
+ keyboardHint?.setAttribute('hidden', '');
  try {
    audio ??= new AudioContext();
    audio.resume().catch(() => {});
@@ -1899,6 +1902,16 @@ function launchWithChime(){
    startStage();
   } else {
    intro();
+   if (keyboardHint && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    try {
+     if (localStorage.getItem(keyboardHintKey) !== '1') {
+      keyboardHint.hidden = false;
+      localStorage.setItem(keyboardHintKey, '1');
+     }
+    } catch {
+     keyboardHint.hidden = false;
+    }
+   }
   }
   last = performance.now();
  }, 620)

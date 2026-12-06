@@ -100,6 +100,10 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
 #photo-picker{text-align:center;margin:4px}
 #photo-picker button[aria-pressed="true"]{color:#ffda80;outline:1px solid currentColor}
 .game-controls[hidden]{display:none}
+#keyboard-hint{display:none}
+@media(hover:hover) and (pointer:fine){
+ #keyboard-hint:not([hidden]){display:block;margin:10px 12px 0;text-align:center;color:#d6e0f1;font-size:13px;line-height:1.5}
+}
 @media(hover:hover) and (pointer:fine) and (min-height:531px){
  .game-controls{margin-top:18px}
 }
