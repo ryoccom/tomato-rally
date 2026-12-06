@@ -522,7 +522,7 @@ const lossLines=[["えーん、トマトでべちょべちょに", "なっちゃ
 const lossKey=progressPrefix + '.loss-line.v1';
 let lossLine=0,nextLossLine=0;
 try{const saved=Number(localStorage.getItem(lossKey));if(Number.isInteger(saved)&&saved>=0&&saved<lossLines.length)nextLossLine=saved}catch{}
-function stageScoreCard(){
+function stageScoreCard(extraHeight){
  const top=-extraHeight/2,pictureH=103+extraHeight*.57;
  box(0,top,256,176+extraHeight,screenBlack);
  ctx.save();ctx.beginPath();ctx.rect(0,top,256,pictureH);ctx.clip();
@@ -555,19 +555,21 @@ document.querySelector('#return-town')?.addEventListener('click',()=>{
 function updateCardActions(){
  if (returnChoice) returnChoice.hidden=mode!=='photo';
  const loss=mode==='over',photoScene=loss||mode==='photo'||mode==='familyPhoto';
- const visible=photoScene||mode==='stageScore'&&milestone();
+ const visible=photoScene||mode==='stageScore';
  if(cardActions.hidden===visible){
    cardActions.hidden=!visible;cardVersion++;cardFile=null;cardPending=false;cardNote.textContent=''
  }
  if(!visible||cardPending||cardFile||time-(photoScene?endTime:clearPhotoAt)<(mode==='familyPhoto'?3.4:loss?1.8:photoScene?1.5:.65))return;
  const portrait=loss?missedPhoto:photoScene?(hard?familyPhoto:groupPhoto):clearPortraits[Math.min(hits,3)];
  if(!portrait.naturalWidth||(!photoScene&&!vistas.naturalWidth))return;
- const version=cardVersion,filename=(loss?'Tomatina-GameOver-'+(hard?'Home':'Out')+'-'+(stage+1):'Tomatina-Stage-'+(hard?'10':'05'))+'-'+score+'.png';
+ const stageNumber=String(hard?10-stage:stage+1).padStart(2,'0');
+ const version=cardVersion,filename=(loss?'Tomatina-GameOver-'+(hard?'Home':'Out')+'-'+(stage+1):'Tomatina-Stage-'+stageNumber)+'-'+score+'.png';
  cardPending=true;
  const canvas=document.createElement('canvas'),source=screenCanvas();
- canvas.width=1024;canvas.height=Math.round(1024*source.height/source.width);
+ const contentHeight=Math.round(source.height*resultHeightRatio);
+ canvas.width=1024;canvas.height=Math.round(1024*contentHeight/source.width);
  const pen=canvas.getContext('2d');pen.imageSmoothingEnabled=false;
- pen.drawImage(source,0,0,canvas.width,canvas.height);
+ pen.drawImage(source,0,0,source.width,contentHeight,0,0,canvas.width,canvas.height);
  canvas.toBlob(blob=>{
    if(version!==cardVersion)return;
    cardPending=false;
@@ -1347,7 +1349,7 @@ function portrait(){
  if(!won&&newRecord)label('HI SCORE',160,32,13,recordColor());
  if(!won){label(lossLines[lossLine][0],160,183,dialogueSize/.8,cream);label(lossLines[lossLine][1],160,198,dialogueSize/.8,cream);label(scoreText(),160,215,10,cream)}
 }
-let screenScale=2,extraHeight=0;
+let screenScale=2,extraHeight=0,resultHeightRatio=1;
 function fitScreen(){
  const canvas=screenCanvas(),rect=canvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
@@ -1355,7 +1357,9 @@ function fitScreen(){
  const width=unit*16,height=Math.round(rect.height/rect.width*width);
  if(canvas.width!==width)canvas.width=width;
  if(canvas.height!==height)canvas.height=height;
- screenScale=width/256;extraHeight=height/screenScale-176
+ screenScale=width/256;extraHeight=height/screenScale-176;
+ const toolbarHeight=parseFloat(getComputedStyle(cardActions).getPropertyValue('--card-toolbar-height'));
+ resultHeightRatio=Math.max(1,rect.height-toolbarHeight)/rect.height;
 }
 new ResizeObserver(fitScreen).observe(screenCanvas());window.addEventListener('resize',fitScreen);fitScreen();
 const pageScore=document.querySelector('#page-score'),health=document.querySelector('#health');
@@ -1382,7 +1386,7 @@ const homeTalk=[
  ['ミーナ','広場で写真撮ってきたよ！'],
  ['ミーナ','あっ、おかあさんも一緒に写真撮ろうか？']
 ];
-function drawHomeEnding(){
+function drawHomeEnding(extraHeight){
  const top=-extraHeight/2,h=112+extraHeight*.52;
  box(0,top,256,176+extraHeight,screenBlack);
  if(mode==='home'){
@@ -1663,12 +1667,24 @@ function drawCredits(){
  }
 }
 
+function drawResult(){
+ const resultExtraHeight=Math.max(0,extraHeight);
+ const scale=(176+extraHeight)*resultHeightRatio/(176+resultExtraHeight);
+ ctx.save();
+ ctx.translate(128*(1-scale),(resultExtraHeight*scale-extraHeight)/2);
+ ctx.scale(scale,scale);
+ if(mode==='stageScore')stageScoreCard(resultExtraHeight);
+ else if(mode==='familyPhoto')drawHomeEnding(resultExtraHeight);
+ else{ctx.scale(.8,.8);portrait()}
+ ctx.restore();
+}
+
 function draw(){continueRoute.hidden=mode!=='titleCard'||!routeSave;document.body.classList.toggle('stage-result',mode==='stageScore');document.body.classList.toggle('loss-result',mode==='over');updateRouteMeter();padOK.disabled=!sharePreview&&mode==='photo'||mode==='familyPhoto'||mode==='play'||mode==='intro'&&line===dialogue.length-1;
  const hideScore=mode==='stageScore'||mode==='intro'||mode==='titleCard'||mode==='over'||mode==='photo'||mode==='plaza'||mode==='home'||mode==='familyPhoto'||mode==='credits';const inRoll=mode==='credits',hideHealth=inRoll?creditsTime()>=creditScrollEnd:hideScore;
  const lives=inRoll?rollGame.lives:Math.max(0,5-hits);
  if(health.hidden!==hideHealth||shownHP!==lives)showHealth(hideHealth,lives);if(pageScore.hidden!==hideScore)pageScore.hidden=hideScore;
- if(!hideScore&&pageScore.textContent!==scoreText())pageScore.textContent=scoreText();ctx.setTransform(screenScale,0,0,screenScale,0,0);ctx.save();ctx.resetTransform();ctx.fillStyle=screenBlack;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();ctx.translate(0,extraHeight/2);ctx.imageSmoothingQuality='medium';ctx.imageSmoothingEnabled=true;if(mode==='credits'){drawCredits();return}if(mode==='home'||mode==='familyPhoto'){drawHomeEnding();return}
- if(mode==='stageScore'){stageScoreCard();return}if(mode==='plaza'){drawPlaza();return}if(mode==='titleCard'){titleCard();return}if(mode==='intro'){bedroom();return}if(mode==='map'){ctx.save();ctx.scale(.5,.5);mapScreen();ctx.restore();return}if(mode==='photo'||mode==='over'){ctx.save();ctx.scale(.8,.8);ctx.imageSmoothingEnabled=true;portrait();ctx.restore();return}ctx.save();ctx.translate(128-viewX+cowImpactOffset(),88);
+ if(!hideScore&&pageScore.textContent!==scoreText())pageScore.textContent=scoreText();ctx.setTransform(screenScale,0,0,screenScale,0,0);ctx.save();ctx.resetTransform();ctx.fillStyle=screenBlack;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();ctx.translate(0,extraHeight/2);ctx.imageSmoothingQuality='medium';ctx.imageSmoothingEnabled=true;if(mode==='credits'){drawCredits();return}if(mode==='home'){drawHomeEnding(extraHeight);return}
+ if(mode==='stageScore'||mode==='familyPhoto'||mode==='photo'||mode==='over'){drawResult();return}if(mode==='plaza'){drawPlaza();return}if(mode==='titleCard'){titleCard();return}if(mode==='intro'){bedroom();return}if(mode==='map'){ctx.save();ctx.scale(.5,.5);mapScreen();ctx.restore();return}ctx.save();ctx.translate(128-viewX+cowImpactOffset(),88);
  ctx.scale(1+extraHeight/235,1+extraHeight/235);ctx.scale(1.12,1.12);ctx.translate(-128,-88);
  street(mode==='play'?elapsed*.75:0);drawRestingCow();drawFlyingTowel();if(age>=0)volley.slice().reverse().forEach(projectile);ctx.restore();
  const cue=volley.find(b=>!b.done);if(guided()&&cue&&canEvade(cue)){
