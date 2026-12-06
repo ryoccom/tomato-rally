@@ -1307,7 +1307,12 @@ health.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h4V4h
 let shownHP=-1;
 function showHealth(hidden,hp){health.hidden=hidden;if(hp===shownHP)return;shownHP=hp;health.setAttribute('aria-label','残りHP '+hp+' / 5');Array.from(health.children).forEach((icon,i)=>icon.classList.toggle('spent',i>=hp))}
 
-const padOK=document.querySelector('#pad-ok');padOK.onclick=()=>mode==='titleCard'?(titleChoice||start).click():begin();
+const padOK = document.querySelector('#pad-ok');
+padOK.onclick = event => {
+ if (event.pointerType === 'touch') padOK.blur();
+ if (mode === 'titleCard') (titleChoice || start).click();
+ else begin();
+};
 const familyPhoto=new Image();familyPhoto.src='assets/images/family-photo.webp';
 let homeLine=0,homeSpoke=0;
 const homeGreetings=[

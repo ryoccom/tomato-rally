@@ -25,9 +25,9 @@ header{justify-content:flex-end}
 
 canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{outline:0}
 #health{display:flex;gap:3px;margin-left:auto}#health[hidden]{display:none}#health svg{width:clamp(15px,3.8vw,21px);height:auto;fill:#ed434c}#health .spent{filter:grayscale(1);opacity:.34}.pad button:nth-child(1){grid-area:1/2}.pad button:nth-child(2){grid-area:2/1}.pad button:nth-child(3){grid-area:3/2}.pad button:nth-child(4){grid-area:2/3}
-#pad-ok{grid-area:2/2;display:grid;place-items:center;padding:0;border-radius:50%;background:linear-gradient(#f16670,#cf3448 54%,#a72539);color:#fff;font-family:var(--rally-pixel,RallyPixel),monospace;font-weight:bold;font-size:1rem;line-height:1;min-height:36px;text-shadow:0 1px #761a31;box-shadow:inset 0 2px 1px #ffa2a6,inset 0 -3px 1px #8d2034,0 3px #711c30}
+#pad-ok{grid-area:2/2;display:grid;place-items:center;padding:0;border-radius:50%;background:linear-gradient(#f16670,#cf3448 54%,#a72539);color:#fff;min-height:36px;box-shadow:inset 0 2px 1px #ffa2a6,inset 0 -3px 1px #8d2034,0 3px #711c30}
 #pad-ok:active:not(:disabled){background:linear-gradient(#d84a5b,#b32a40);box-shadow:inset 0 2px 2px #851e34,0 1px #711c30;transform:translateY(2px)}
-#pad-ok:disabled{background:#303744;color:#a6aebf;box-shadow:inset 0 1px #4d5667;text-shadow:none}
+#pad-ok:disabled{background:#303744;color:#a6aebf;box-shadow:inset 0 1px #4d5667}
 @media(max-height:530px) and (min-width:650px){.game-controls{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}main{width:min(60vw,calc((100svh - 105px)*1.4545))}}
 #skip-intro{position:absolute;right:3%;bottom:calc(38% + 12px);min-height:36px;padding:5px 12px;border-radius:4px;background:rgba(12,18,31,.82);color:white;font-size:14px}@media(pointer:coarse){#skip-intro{min-height:44px}}.game-controls{display:grid;justify-content:center;gap:8px}
 #access-controls{display:flex;justify-content:center;gap:9px;align-items:center}
@@ -44,7 +44,6 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 @media(min-width:701px), (orientation:landscape){
  .pad,body.expanded .pad{--key:clamp(48px,8.5svh,78px);grid-template-columns:repeat(3,var(--key));grid-template-rows:0 var(--key) 0;gap:4px}
  .pad button[data-dir]{border-radius:10px;font-size:24px}
- #pad-ok{font-size:20px}
  #skip-intro{min-height:44px}
 }
 #continue-route{position:absolute;top:54%;left:71%;transform:translateX(-50%);background:#172641;color:white;border:2px solid white;box-shadow:3px 3px #d84445;font:bold clamp(16px,3vw,25px) var(--rally-pixel,RallyPixel),monospace;padding:.22em .6em .3em;white-space:nowrap}
@@ -83,6 +82,8 @@ body{background:#22263c}
 .pad button[data-dir]{display:grid;place-items:center;padding:0}
 .pad button[data-dir] svg{display:block;width:clamp(18px,50%,28px);height:auto;fill:currentColor;pointer-events:none}
 .pad button[data-dir="Left"] svg{transform:scaleX(-1)}
+.pad button{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#pad-ok svg{display:block;width:clamp(20px,53%,31px);height:auto;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .pad button[data-dir]:active,#access-controls button:active{background:#354661;box-shadow:inset 0 3px #25334c;transform:translateY(2px)}
 .pad button:focus-visible,#access-controls button:focus-visible{outline:3px solid #ffe5a0;outline-offset:2px}
 @font-face{font-family:RallyPixelPractice;src:url(assets/fonts/rally-pixel-practice.woff) format("woff");font-display:swap}
