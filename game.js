@@ -1114,6 +1114,8 @@ function facade(kind,x,y,k,side){
  label(name,l+21,kind===1?-21:-22,8,kind===1?ink:cream);ctx.restore()
 }
 const vistas=new Image();vistas.src='assets/images/vistas.webp';
+const stageOneCoast = new Image();
+stageOneCoast.src = 'assets/images/stage-01-coast.webp';
 const gatewayArt=new Image();gatewayArt.src='assets/images/gateway-art.webp';
 const homeGate=new Image();homeGate.src='assets/images/home-gate.webp';
 const homeHill=new Image();homeHill.src='assets/images/home-hill.webp';
@@ -1144,16 +1146,20 @@ function drawStageVista(x,y,width,height){
  }
  const district=Math.max(0,destination);
  if(district>=1&&district<=3){distantBackdrop(x,y,width,height,district);return}
+ const highResolutionCoast = !hard && district === 0 && stageOneCoast.naturalWidth;
  // The sprite sheet has a dark divider along the edge of each cell.
- const tileWidth=508,tileHeight=484;
+ const tileWidth = highResolutionCoast ? stageOneCoast.naturalWidth : 508;
+ const tileHeight = highResolutionCoast ? stageOneCoast.naturalHeight : 484;
  const scale=Math.max(width/tileWidth,height/tileHeight);
  const sw=width/scale,sh=height/scale;
  const focalY=[.64,.64,.72,.5,.57][district];
- const sx=district%3*512+2+(tileWidth-sw)/2;
- const sy=Math.floor(district/3)*512+2+Math.max(0,Math.min(tileHeight-sh,tileHeight*focalY-sh/2));
+ const atlasX = highResolutionCoast ? 0 : district%3*512+2;
+ const atlasY = highResolutionCoast ? 0 : Math.floor(district/3)*512+2;
+ const sx=atlasX+(tileWidth-sw)/2;
+ const sy=atlasY+Math.max(0,Math.min(tileHeight-sh,tileHeight*focalY-sh/2));
  ctx.save();
  if (district === 0) ctx.imageSmoothingEnabled = false;
- ctx.drawImage(vistas,sx,sy,sw,sh,x,y,width,height);
+ ctx.drawImage(highResolutionCoast ? stageOneCoast : vistas,sx,sy,sw,sh,x,y,width,height);
  ctx.restore()
 }
 const distantPanoramas = new Map();
