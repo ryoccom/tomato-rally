@@ -8,7 +8,7 @@ canvas{aspect-ratio:16/11;touch-action:manipulation}
  header,body.expanded header{padding:0 12px;margin:0 0 12px;letter-spacing:.02em}header button{padding:8px;min-height:42px}
  canvas{outline:none;box-shadow:0 2px #41475f}
  footer,body.expanded footer{margin:10px 14px;min-height:44px;letter-spacing:0}footer small{max-width:54%}#start{min-width:0;min-height:46px}
- .pad,body.expanded .pad{--key:clamp(48px,8.5svh,78px);display:grid;grid-template:repeat(3,var(--key))/repeat(3,var(--key));gap:4px;margin:auto auto clamp(6px,5svh,40px);padding-top:8px}
+ .pad,body.expanded .pad{--key:clamp(52px,9svh,82px);display:grid;grid-template:0 var(--key) 0/repeat(3,var(--key));column-gap:12px}
  .pad button{border-radius:10px;background:#263047;border-color:#4b5b74;box-shadow:0 3px #111927;font-size:24px;-webkit-tap-highlight-color:transparent}
  .pad button:active{background:#485c7e;transform:translateY(2px)}
  .pad button:nth-child(1){grid-area:1/2}.pad button:nth-child(2){grid-area:2/1}.pad button:nth-child(3){grid-area:3/2}.pad button:nth-child(4){grid-area:2/3}
@@ -20,7 +20,7 @@ header{justify-content:flex-end}
 .game-window{position:relative}
 #start.title-start{position:absolute;top:54%;left:50%;transform:translateX(-50%);min-width:6.8em;min-height:0;padding:.22em 1em .3em;background:#172641;color:white;border:2px solid white;box-shadow:3px 3px #d84445;font: bold clamp(16px,3vw,25px) var(--rally-pixel,RallyPixel),monospace;letter-spacing:.12em}
 @media(orientation:portrait) and (max-width:700px){canvas{aspect-ratio:256/224;max-height:50svh;width:100%;height:min(87.5vw,50svh)}}
-@media(orientation:portrait) and (max-width:700px) and (max-height:650px){header,body.expanded header{margin-bottom:4px}footer,body.expanded footer{margin:3px 10px;min-height:32px}.pad,body.expanded .pad{margin-bottom:0;padding-top:0;--key:46px}main,body.expanded main{padding-top:4px;padding-bottom:4px}}header,body.expanded header{position:static;width:100%;min-height:44px;flex:none;background:#000;padding:0 12px;margin:0}
+@media(orientation:portrait) and (max-width:700px) and (max-height:650px){header,body.expanded header{margin-bottom:4px}footer,body.expanded footer{margin:3px 10px;min-height:32px}.pad,body.expanded .pad{margin-bottom:0;padding-top:0;--key:50px}main,body.expanded main{padding-top:4px;padding-bottom:4px}}header,body.expanded header{position:static;width:100%;min-height:44px;flex:none;background:#000;padding:0 12px;margin:0}
 #page-score{margin-right:auto;color:white;letter-spacing:.1em;font-variant-numeric:tabular-nums}
 
 canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{outline:0}
@@ -73,8 +73,10 @@ footer:has(#status:empty):not(:has(#start:not([hidden]))){display:none}
 body.stage-result main>header{min-height:44px;height:44px;background:#22263c}
 @media(min-width:701px),(orientation:landscape){html{scrollbar-gutter:stable}body{align-items:center}}
 @media(orientation:portrait) and (max-width:700px){
- .game-controls{margin-top:auto}
- .pad,body.expanded .pad{grid-template-rows:0 var(--key) 0;row-gap:0;margin:0}
+ .game-controls{margin-top:18px;gap:16px}
+ #access-controls{gap:14px}
+ #access-controls button{min-width:60px;min-height:46px}
+ #access-controls #sound{min-width:88px}
 }
 body.loss-result main>header{background:#22263c}
 body{background:#22263c}

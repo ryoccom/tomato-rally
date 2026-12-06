@@ -691,7 +691,7 @@ function begin(){
      } else if (hard) {
        recordDaily();
        mode = 'home';
-       homeMusicAt = homeSpoke = time;
+       homeSpoke = time;
        homeLine = 0;
        start.hidden = true;
        msg.textContent = '';
@@ -963,18 +963,7 @@ function update(dt){
    if(age>=6)startCredits()
  }
  if(mode==='credits'){
-   if(rollGame.boardAge!=null){
-     rollGame.boardAge+=dt;
-     const songFinished=currentMusic===8&&music.ended;
-     const silentFinish=(currentMusic!==8||music.paused)&&time-endTime>=(Number.isFinite(music.duration)&&currentMusic===8?music.duration:creditsLength);
-     const duration=currentMusic===8&&Number.isFinite(music.duration)?music.duration:creditsLength;
-     if(rollGame.endTextAge!=null)rollGame.endTextAge+=dt;
-     else if(rollGame.boardAge>=20&&(songFinished||creditsTime()>=duration-3))rollGame.endTextAge=0;
-     if(rollGame.fadeAge!=null)rollGame.fadeAge+=dt;
-     else if(rollGame.boardAge>=23&&(songFinished||silentFinish))rollGame.fadeAge=0;
-     if(rollGame.fadeAge>=6.8)leaveCredits()
-   }else if(creditsTime()>=creditScrollEnd+30.5)rollGame.boardAge=0;
-   else if(creditsTime()<creditScrollEnd)advanceRollGame(dt);
+   updateCredits(dt);
    return
  }
  if(mode==='plaza'&&plazaLine===4&&time>=shutterAt){takePhoto();return}if(mode==='intro'&&line===dialogue.length-1&&time-spokenAt>=9.3){showTitle();return}if(mode!=='play')return;
@@ -1362,17 +1351,40 @@ const creditCards=[
  ['Art Direction','Ryoccom'],['Artwork','Codex'],['Music','Suno AI'],
  ['Font','DotGothic16']
 ];
-const creditsLength=87.21,creditScrollEnd=32;
+const creditsLength = 87.21, creditScrollEnd = 32;
+const creditsBoardAt = creditScrollEnd + 30.5;
+const creditsFadeAt = creditsLength - 6.8;
+const creditsEndTextAt = creditsFadeAt - 2.5;
 function startCredits(){
  if(mode!=='familyPhoto')return;
- clearHeld();rollGame={x:128,lives:5,shield:0,shotCount:1,lastShot:-1,shots:[],pieces:[],broken:new Set()};mode='credits';endTime=time;start.hidden=true
+ clearHeld();
+ rollGame={clock:0,x:128,lives:5,shield:0,shotCount:1,lastShot:-1,shots:[],pieces:[],broken:new Set()};
+ mode='credits';
+ start.hidden=true;
+ syncMusic();
 }
-function creditsTime(){
- if(currentMusic===8&&music.ended)return creditsLength;
- if(currentMusic===8&&!music.paused)return music.currentTime;
- return time-endTime
+function creditsTime(){return rollGame.clock}
+function creditsTrackDuration(){
+ return Number.isFinite(music.duration) && music.duration > 0 ? music.duration : creditsLength;
 }
-let homeMusicAt=0,rollGame;
+function updateCredits(dt){
+ const playing = currentMusic === 8 && !music.paused && music.readyState >= 2;
+ if (currentMusic === 8 && music.ended) {
+   leaveCredits();
+   return;
+ }
+ // A single timeline drives both the scroll and the finale. Use frame time
+ // until audio can play, for example when autoplay is blocked.
+ const previous = rollGame.clock;
+ const next = playing ? music.currentTime * creditsLength / creditsTrackDuration() : previous + dt;
+ rollGame.clock = Math.min(creditsLength, Math.max(previous, next));
+ if (!playing && creditsTime() >= creditsLength) {
+   leaveCredits();
+   return;
+ }
+ if (creditsTime() < creditScrollEnd) advanceRollGame(dt);
+}
+let rollGame;
 function leaveCredits(){
  clearHeld();score=hits=stage=unlocked=0;earned.clear();rollGame=null;showTitle()
 }
@@ -1457,10 +1469,11 @@ function advanceRollGame(dt){
  });
  g.pieces.push(...spawned)
 }
-function drawMemoryBoard(top,height,age){
+function drawMemoryBoard(top,height,t){
+ const age = t - creditsBoardAt;
  ctx.save();
  box(0,top,256,height,'#000');
- const fadeAge=rollGame.fadeAge??0;
+ const fadeAge = Math.max(0, t - creditsFadeAt);
  ctx.translate(0,-5);
  ctx.beginPath();ctx.rect(0,19,256,138);ctx.clip();
  ctx.globalAlpha=ease(age/.8);
@@ -1498,9 +1511,9 @@ function drawMemoryBoard(top,height,age){
  ctx.globalCompositeOperation='source-over';
  ctx.globalAlpha=ease((fadeAge-4.95)/1.7);box(0,19,256,138,'#000');
  ctx.restore();
- if(rollGame.endTextAge!=null){
+ if(t>=creditsEndTextAt){
    ctx.save();
-   const reveal=ease(rollGame.endTextAge/1.2);
+   const reveal=ease((t-creditsEndTextAt)/1.2);
    ctx.globalAlpha=reveal*(1-ease((fadeAge-4.95)/1.7));
    label('The End',128,173+(stillPhotos.matches?0:5*(1-reveal)),14,cream);
    ctx.restore()
@@ -1517,7 +1530,7 @@ const waveFrames=[0,1,2].map(pose=>{
 function drawCredits(){
  const top=-extraHeight/2,height=176+extraHeight,mid=top+height/2,t=creditsTime(),g=rollGame;
  box(0,top,256,height,'#080911');
- if(g.boardAge!=null){drawMemoryBoard(top,height,g.boardAge);return}
+ if(t>=creditsBoardAt){drawMemoryBoard(top,height,t);return}
  if(t>=creditScrollEnd){
    const age=t-creditScrollEnd;
    ctx.save();
@@ -1611,6 +1624,16 @@ ctx.save();ctx.translate(0,-extraHeight/2);box(0,0,34,12,ink);label((hard?'H '+(
 const musicTracks = ['assets/audio/track-01.webm', 'assets/audio/track-02.webm', 'assets/audio/track-03.webm', 'assets/audio/track-04.webm', 'assets/audio/track-05.webm', 'assets/audio/track-06.webm', 'assets/audio/track-07.webm', 'assets/audio/track-08.webm', 'assets/audio/track-09.webm'];
 const music = new Audio();
 music.volume = 0.55;
+music.addEventListener('playing', () => {
+ if (mode !== 'credits' || currentMusic !== 8) return;
+ // If playback first becomes available after the visual timer starts, catch up
+ // to the scene already on screen without replaying the start of the song.
+ const position = creditsTime() / creditsLength * creditsTrackDuration();
+ if (position - music.currentTime > .25 && music.seekable.length) {
+   const lastSeekable = music.seekable.end(music.seekable.length - 1);
+   music.currentTime = Math.min(position, lastSeekable);
+ }
+});
 
 let currentMusic = -1;
 function sceneMusic() {
