@@ -522,20 +522,29 @@ const lossLines=[["えーん、トマトでべちょべちょに", "なっちゃ
 const lossKey=progressPrefix + '.loss-line.v1';
 let lossLine=0,nextLossLine=0;
 try{const saved=Number(localStorage.getItem(lossKey));if(Number.isInteger(saved)&&saved>=0&&saved<lossLines.length)nextLossLine=saved}catch{}
-function stageScoreCard(extraHeight){
+function resultPicture(width,top,height,scale,paint){
+ ctx.save();
+ ctx.translate(width*(1-1/scale)/2,top);
+ ctx.scale(1/scale,1/scale);
+ const pictureHeight=height*scale;
+ ctx.beginPath();ctx.rect(0,0,width,pictureHeight);ctx.clip();
+ paint(pictureHeight);
+ ctx.restore();
+}
+function stageScoreCard(extraHeight,scale){
  const top=-extraHeight/2,pictureH=103+extraHeight*.57;
  box(0,top,256,176+extraHeight,screenBlack);
- ctx.save();ctx.beginPath();ctx.rect(0,top,256,pictureH);ctx.clip();
  const pan=stillPhotos.matches?1:ease((time-clearPhotoAt)/1.65),zoom=1+.045*pan;
- ctx.save();ctx.translate(-8*pan,top);ctx.scale(zoom,zoom);
- if(vistas.naturalWidth)drawStageVista(0,0,256,pictureH);
- ctx.restore();
- const frame = clearPortraits[Math.min(hits, 3)];
- if (frame.naturalWidth) {
-   const width = pictureH * frame.naturalWidth / frame.naturalHeight;
-   ctx.drawImage(frame, 242 - width - 2 * pan, top, width, pictureH);
- }
- ctx.restore();
+ resultPicture(256,top,pictureH,scale,height=>{
+   ctx.save();ctx.translate(-8*pan,0);ctx.scale(zoom,zoom);
+   if(vistas.naturalWidth)drawStageVista(0,0,256,height);
+   ctx.restore();
+   const frame=clearPortraits[Math.min(hits,3)];
+   if(frame.naturalWidth){
+     const width=height*frame.naturalWidth/frame.naturalHeight;
+     ctx.drawImage(frame,242-width-2*pan,0,width,height);
+   }
+ });
  const baseline=top+pictureH;
  label((hard&&stage===0?'HARD MODE':hard?'HARD 0'+(5-stage):'STAGE 0'+(stage+1))+' CLEAR',128,baseline+11,9,cream);
  label(clearLines[stage][hits],128,baseline+28,dialogueSize,'#fff');
@@ -1329,24 +1338,26 @@ function photoJustLine(center,y){
  const text='JUST '+stageJustCount+'回　自己ベスト '+stageJustBest+'回';
  label(text+(justRecord?'　新記録！':''),center,y,10,justRecord?gold:cream);
 }
-function portrait(){
+function portrait(scale){
  const won=mode==='photo',t=time-endTime,hold=won?.09:.42;
  if(t<hold){box(0,0,320,220,won?'#fff':red);return}
  box(0,0,320,220,won?'#000':screenBlack);
  const fraction=Math.min(1,(t-hold)/1.35),shift=Math.round(12*(1-fraction)**2);
  const image=won?groupPhoto:missedPhoto;
- ctx.save();ctx.beginPath();ctx.rect(0,won?12:49,320,won?164:121);ctx.clip();
- ctx.translate(-shift,won?12:49);
  if(image.complete&&image.naturalWidth){
- if(won){const w=image.width/2,h=image.height/2,n=stainLevel(),scale=Math.min(320/w,164/h),dw=w*scale,dh=h*scale;ctx.drawImage(image,n%2*w,Math.floor(n/2)*h,w,h,(320-dw)/2,(164-dh)/2,dw,dh)}
- else ctx.drawImage(image,0,0,336,121)}
- ctx.restore();
+   resultPicture(320,won?12:28,won?164:142,scale,height=>{
+     const tiles=won?2:1,w=image.width/tiles,h=image.height/tiles,n=won?stainLevel():0;
+     const zoom=Math.max(320/w,height/h)*(1+shift/320);
+     const dw=w*zoom,dh=h*zoom;
+     ctx.drawImage(image,n%tiles*w,Math.floor(n/tiles)*h,w,h,(320-dw)/2,(height-dh)*(won?.5:.12),dw,dh);
+   });
+ }
  if(won){
    photoJustLine(160,188);
    label('HI SCORE  '+String(best).padStart(5,'0'),160,201,9,newRecord?recordColor():gold);
    label(scoreText(),160,216,13,cream)
  }
- if(!won&&newRecord)label('HI SCORE',160,32,13,recordColor());
+ if(!won&&newRecord)label('HI SCORE',160,21,13,recordColor());
  if(!won){label(lossLines[lossLine][0],160,183,dialogueSize/.8,cream);label(lossLines[lossLine][1],160,198,dialogueSize/.8,cream);label(scoreText(),160,215,10,cream)}
 }
 let screenScale=2,extraHeight=0,resultHeightRatio=1;
@@ -1386,7 +1397,7 @@ const homeTalk=[
  ['ミーナ','広場で写真撮ってきたよ！'],
  ['ミーナ','あっ、おかあさんも一緒に写真撮ろうか？']
 ];
-function drawHomeEnding(extraHeight){
+function drawHomeEnding(extraHeight,scale=1){
  const top=-extraHeight/2,h=112+extraHeight*.52;
  box(0,top,256,176+extraHeight,screenBlack);
  if(mode==='home'){
@@ -1406,9 +1417,11 @@ function drawHomeEnding(extraHeight){
  const t=time-endTime;
  if(t<.09&&!stillPhotos.matches){box(0,top,256,176+extraHeight,'#fff');return}
  if(familyPhoto.naturalWidth){
-   const width=248,height=width*familyPhoto.height/familyPhoto.width;
-   const shift=stillPhotos.matches?0:7*(1-ease(t/.8));
-   ctx.drawImage(familyPhoto,4+shift,top+(130+extraHeight-height)/2,width,height)
+   resultPicture(256,top,119+extraHeight,scale,pictureHeight=>{
+     const width=Math.max(256,pictureHeight*familyPhoto.width/familyPhoto.height);
+     const height=width*familyPhoto.height/familyPhoto.width;
+     ctx.drawImage(familyPhoto,(256-width)/2,(pictureHeight-height)*.5,width,height);
+   });
  }
  box(0,119+extraHeight/2,256,58,screenBlack);
  photoJustLine(128,130+extraHeight/2);
@@ -1673,9 +1686,9 @@ function drawResult(){
  ctx.save();
  ctx.translate(128*(1-scale),(resultExtraHeight*scale-extraHeight)/2);
  ctx.scale(scale,scale);
- if(mode==='stageScore')stageScoreCard(resultExtraHeight);
- else if(mode==='familyPhoto')drawHomeEnding(resultExtraHeight);
- else{ctx.scale(.8,.8);portrait()}
+ if(mode==='stageScore')stageScoreCard(resultExtraHeight,scale);
+ else if(mode==='familyPhoto')drawHomeEnding(resultExtraHeight,scale);
+ else{ctx.scale(.8,.8);portrait(scale)}
  ctx.restore();
 }
 
