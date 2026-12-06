@@ -221,7 +221,7 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
  .arcade-cabinet .game-controls{
   margin-top:24px;
   margin-inline:calc(-1 * min(18px,var(--rail) - 22px));
-  padding:6px 4px;
+  padding:42px 4px;
   border-top:3px solid #607790;
   border-bottom:4px solid #131e30;
   background:linear-gradient(#3a516a,#293b53 82%,#24344c);
