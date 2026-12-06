@@ -107,3 +107,82 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
 @media(hover:hover) and (pointer:fine) and (min-height:531px){
  .game-controls{margin-top:18px}
 }
+
+.arcade-cabinet{display:contents}
+.arcade-marquee{display:none}
+@media(min-width:780px) and (min-height:620px) and (hover:hover) and (pointer:fine){
+ body{
+  background:
+   radial-gradient(ellipse at 50% 28%,#293650 0%,#131b2f 55%,#0a1020 100%);
+ }
+ .arcade-cabinet{
+  --rail:clamp(24px,4vw,42px);
+  display:block;
+  position:relative;
+  isolation:isolate;
+  width:min(calc(100vw - 48px),calc(clamp(450px,(100svh - 330px)*1.4545,760px) + 2*var(--rail)));
+  margin:14px auto 16px;
+  padding:12px var(--rail) 16px;
+  border:4px solid #101725;
+  border-radius:12px 12px 5px 5px;
+  background:linear-gradient(90deg,
+   #8c283c 0 5px,#ee6860 5px 12px,#bf3849 12px 18px,#17243b 18px 22px,
+   #293850 22px calc(100% - 22px),
+   #17243b calc(100% - 22px) calc(100% - 18px),#bf3849 calc(100% - 18px) calc(100% - 12px),
+   #ee6860 calc(100% - 12px) calc(100% - 5px),#8c283c calc(100% - 5px));
+  box-shadow:inset 0 4px #51637c,inset 0 -6px #1a263d,0 7px #090e19,0 17px 35px #070c19;
+ }
+ .arcade-cabinet main,body.expanded .arcade-cabinet main{width:100%;padding:0}
+ .arcade-marquee{
+  display:grid;
+  grid-template-columns:1fr 38px 1fr;
+  align-items:center;
+  justify-items:center;
+  height:38px;
+  gap:12px;
+  margin:0 0 12px;
+  padding:0 14px;
+  border:3px solid #131d30;
+  background:#263b55;
+  box-shadow:inset 0 2px #4f6981,inset 0 -3px #1a2a40,0 3px #17243b;
+  clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% 100%,0 100%);
+ }
+ .arcade-marquee::before,.arcade-marquee::after{
+  content:"";
+  width:100%;
+  height:12px;
+  background:repeating-linear-gradient(135deg,#f36c63 0 8px,#aa3448 8px 16px,#253d58 16px 24px,#67b4ba 24px 32px,#3c738a 32px 40px,#263b55 40px 48px);
+ }
+ .arcade-marquee::after{transform:scaleX(-1)}
+ .arcade-tomato{
+  position:relative;
+  display:block;
+  width:26px;
+  height:25px;
+  background:linear-gradient(#f6a381 0 30%,#ed594f 30% 68%,#bf3444 68% 88%,#8c2539 88%);
+  clip-path:polygon(38% 0,62% 0,62% 13%,80% 13%,80% 25%,92% 25%,92% 43%,100% 43%,100% 72%,88% 72%,88% 88%,71% 88%,71% 100%,29% 100%,29% 88%,12% 88%,12% 72%,0 72%,0 43%,8% 43%,8% 25%,20% 25%,20% 13%,38% 13%);
+ }
+ .arcade-tomato::before{
+  content:"";
+  position:absolute;
+  inset:0 3px auto;
+  height:7px;
+  background:linear-gradient(#9be6a1 0 45%,#56a67c 45%);
+  clip-path:polygon(34% 0,66% 0,66% 36%,100% 36%,100% 71%,73% 71%,73% 100%,50% 100%,43% 72%,0 72%,0 36%,34% 36%);
+ }
+ .arcade-cabinet main>header{margin-bottom:8px;padding-inline:8px}
+ .arcade-cabinet main>header:not(:has(output:not([hidden]),div:not([hidden]))){display:none}
+ .arcade-cabinet .game-window{
+  outline:6px solid #111b2b;
+  box-shadow:0 0 0 8px #51617a,0 9px 0 8px #17243b;
+ }
+ .arcade-cabinet .game-window canvas{outline:none}
+ .arcade-cabinet .game-controls{
+  margin-top:24px;
+  padding:6px 4px;
+  border-top:3px solid #526780;
+  border-bottom:4px solid #17243a;
+  background:linear-gradient(#334762,#273850);
+  box-shadow:inset 4px 0 #293a52,inset -4px 0 #293a52;
+ }
+}

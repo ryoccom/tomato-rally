@@ -784,8 +784,22 @@ async function playHitVoice(){
  voice.connect(gain);gain.connect(audio.destination);voice.start()
 }
 function resolveThrows(){
- for(const ball of volley){if(!ball.origin&&age>=ball.delay+(ball.windup??.24)){ball.origin=hand(ball.sender||guest);if(ball.delay)beep(210,340,.07)}
- if(!ball.done&&age>=ball.duration+ball.delay){ball.done=true;if(ball.dodged){if(!ball.just)beep(680,90,.1)}else{hits++;playHitVoice();if(hits===5){end(false);return}}}}
+ for(const ball of volley){
+   if(!ball.origin&&age>=ball.delay+(ball.windup??.24)){
+     ball.origin=hand(ball.sender||guest);
+     if(ball.delay)beep(210,340,.07);
+   }
+   if(ball.done||age<ball.duration+ball.delay)continue;
+   ball.done=true;
+   if(ball.dodged){
+     if(!ball.just)beep(680,90,.1);
+     continue;
+   }
+   stainTimes[hits]=time;
+   hits++;
+   playHitVoice();
+   if(hits===5){end(false);return}
+ }
 }
 function finishCow(dodged){
  if(dodged) cow.dodgedAt=cow.age;
@@ -864,6 +878,10 @@ function towelCloth(){
  box(-5,4,8,1,'#438fab');
 }
 const stainCorners=[[13,22],[244,152],[242,23],[14,151]];
+const stainTimes = [];
+function stainAge(index){
+ return !stillPhotos.matches && stainTimes[index] !== undefined ? time - stainTimes[index] : Infinity;
+}
 const wipeContactTime = .16, wipeStrokeTime = .32, wipeStrokeCount = 3;
 const wipeFinishTime = wipeContactTime + wipeStrokeTime * wipeStrokeCount;
 const wipeExitTime = .23;
@@ -896,7 +914,7 @@ function renderTowelWipe(){
  const rowBottom=55-35*stroke,rowTop=rowBottom-35,edge=-52+104*along;
  ctx.rect(-55,-60,110,rowTop+60);
  ctx.rect(forward?edge:-55,rowTop,forward?55-edge:edge+55,35);
- ctx.clip();ctx.scale(side,1);splat(0,0,1.9);ctx.restore();
+ ctx.clip();ctx.scale(side,1);splat(0,0,1.9,stainAge(wipe.index));ctx.restore();
  const contact=ease(age/wipeContactTime),exit=ease((age-wipeFinishTime)/wipeExitTime);
  ctx.save();ctx.globalAlpha=1-exit;
  ctx.translate(handX+side*(1-contact)*35,handY+18*(1-contact)-15*exit);
@@ -1240,7 +1258,7 @@ function street(p){const length=30+stage*4,travel=mode==='play'?travelNow():0;
  if(towelVisit)layers.push([guestPosition(towelVisit).z,drawTowelMother]);
  layers.sort((a,b)=>b[0]-a[0]);for(const [,paint] of layers)paint()
 }
-function splat(x,y,s){
+function splat(x,y,s,age){
  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
  poly([[-25,-12],[-21,-12],[-18,-9],[-11,-9],[-9,-13],[-4,-15],[2,-14],[5,-10],[12,-11],[16,-8],[15,-4],[22,-3],[24,0],[22,4],[16,5],[18,10],[16,13],[12,13],[10,18],[7,17],[5,11],[0,12],[-1,21],[-5,23],[-8,20],[-8,11],[-15,12],[-19,9],[-19,5],[-25,4],[-27,1],[-25,-2],[-19,-3],[-20,-7],[-24,-8]],'#a02742');
  poly([[-24,-11],[-21,-11],[-17,-8],[-10,-8],[-8,-12],[-3,-14],[2,-12],[5,-8],[12,-10],[15,-7],[13,-3],[22,-2],[23,1],[19,3],[13,4],[16,8],[15,10],[11,10],[8,15],[6,9],[0,10],[-3,18],[-6,20],[-6,10],[-13,10],[-17,8],[-16,4],[-24,3],[-25,0],[-19,-2],[-17,-5],[-20,-8]],'#ec4841');
@@ -1250,6 +1268,23 @@ function splat(x,y,s){
  poly([[20,-14],[23,-15],[23,-13],[21,-11],[19,-11],[19,-12]],'#f56249');
  box(0,0,2,1,'#ffe29e');box(6,4,2,1,'#ffba80');box(-12,4,2,1,'#ffe29e');
  box(21,8,4,3,'#d24042');box(21,8,2,1,'#ff9170');
+
+ const drip = Math.round(5 * ease((age - .1) / .48));
+ const trickle = Math.round(8 * ease((age - .28) / .7));
+ if (drip > 0) {
+   box(-6,20,4,drip,'#a02742');
+   box(-5,20,2,drip,'#eb4d45');
+ }
+ if (trickle > 0) {
+   box(8,17,3,trickle,'#a02742');
+   box(8,17,1,trickle,'#fb6750');
+ }
+ const fall = (age - .55) / .26;
+ if (fall >= 0 && fall < 1) {
+   const y = 23 + Math.floor(4 * fall * fall);
+   box(-5,y,2,3,'#bd3444');
+   box(-5,y,1,1,'#ff9980');
+ }
  ctx.restore()
 }
 const plazaTalk=[
@@ -1639,7 +1674,7 @@ function draw(){continueRoute.hidden=mode!=='titleCard'||!routeSave;document.bod
    box(128-w/2,108,w,17,ink);label(hint,128,121,11,cream)
  }
  box(116,125,24,21,ink);label(arrows[cue.dir],128,142,17,cream)}
-for(let i=0;i<hits;i++){const [x,y]=stainCorners[i];splat(x,y,1.9)}
+for(let i=0;i<hits;i++){const [x,y]=stainCorners[i];splat(x,y,1.9,stainAge(i))}
 renderTowelWipe();
 if(time<justUntil){
  const x=128,y=8-extraHeight/2;
