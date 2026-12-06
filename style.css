@@ -289,16 +289,6 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
   padding-bottom:max(8px,env(safe-area-inset-bottom));
  }
  .arcade-cabinet main,body.expanded .arcade-cabinet main{min-height:0;padding-bottom:0}
- .arcade-cabinet .game-controls{position:relative;isolation:isolate}
- .arcade-cabinet .game-controls::before{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  inset:-7px 0 -8px;
-  pointer-events:none;
-  background:linear-gradient(#3a516a,#293b53 82%,#24344c);
-  box-shadow:inset 0 2px #607790,inset 0 -4px #131e30,inset 5px 0 #293b53,inset -5px 0 #293b53;
- }
  .arcade-footwell{
   display:grid;
   flex:1 0 112px;
