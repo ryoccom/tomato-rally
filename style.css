@@ -109,7 +109,7 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
 }
 
 .arcade-cabinet{display:contents}
-.arcade-marquee{display:none}
+.arcade-marquee,.arcade-side,.arcade-side-logo{display:none}
 @media(min-width:780px) and (min-height:620px) and (hover:hover) and (pointer:fine){
  body{
   isolation:isolate;
@@ -128,10 +128,11 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
  }
  .arcade-cabinet{
   --rail:clamp(24px,4vw,42px);
+  --cabinet-width:min(calc(100vw - 48px),calc(clamp(450px,(100svh - 330px)*1.4545,760px) + 2*var(--rail)));
   display:block;
   position:relative;
   isolation:isolate;
-  width:min(calc(100vw - 48px),calc(clamp(450px,(100svh - 330px)*1.4545,760px) + 2*var(--rail)));
+  width:var(--cabinet-width);
   min-height:calc(100svh - 14px);
   align-self:start;
   margin:14px auto 0;
@@ -145,6 +146,22 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
    #17243b calc(100% - 22px) calc(100% - 18px),#bf3849 calc(100% - 18px) calc(100% - 12px),
    #ee6860 calc(100% - 12px) calc(100% - 5px),#8c283c calc(100% - 5px));
   box-shadow:inset 0 4px #51637c,0 0 26px #070c19;
+ }
+ .arcade-side{
+  display:grid;
+  place-items:center;
+  position:fixed;
+  inset:0 calc(50% + var(--cabinet-width)/2) 0 0;
+  container:arcade-side/inline-size;
+  pointer-events:none;
+ }
+ @container arcade-side (min-width:236px){
+  .arcade-side-logo{
+   display:block;
+   width:min(260px,calc(100cqw - 80px));
+   aspect-ratio:627/191;
+   background:url("assets/images/rush-logo.webp") center/contain no-repeat;
+  }
  }
  .arcade-cabinet main,body.expanded .arcade-cabinet main{width:100%;padding:0}
  .arcade-marquee{
