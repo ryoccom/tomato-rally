@@ -226,6 +226,7 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
   clip-path:polygon(34% 0,66% 0,66% 36%,100% 36%,100% 71%,73% 71%,73% 100%,50% 100%,43% 72%,0 72%,0 36%,34% 36%);
  }
  .arcade-cabinet main>header{margin-bottom:8px;padding-inline:8px}
+ .arcade-cabinet main>header:not(:has(> :not([hidden]))){background:transparent}
  .arcade-cabinet .arcade-monitor{
   outline:6px solid #111b2b;
   box-shadow:0 0 0 8px #51617a,0 9px 0 8px #17243b;
