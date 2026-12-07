@@ -1405,31 +1405,25 @@ function drawPlaza(){
  else dialogueRows(line,232).forEach((row,i)=>label(row,128,base+37+i*15,dialogueSize,cream));
  if(plazaLine===4)label('（はい・チーズ！）',128,base+57,15,cream)
 }
-function photoJustLine(center,y,size=10){
+function photoJustLine(center,y,size){
  const text='JUST '+stageJustCount+'回　自己ベスト '+stageJustBest+'回';
  label(text+(justRecord?'　新記録！':''),center,y,size,justRecord?gold:cream);
 }
-function portrait(scale){
- const won=mode==='photo',t=time-endTime,hold=won?.09:lossFlashDuration;
- if(won&&t<hold){box(0,0,320,220,'#fff');return}
- box(0,0,320,220,won?'#000':screenBlack);
- const fraction=Math.min(1,(t-hold)/1.35),shift=Math.round(12*(1-fraction)**2);
- const image=won?groupPhoto:missedPhoto;
- if(image.complete&&image.naturalWidth){
-   resultPicture(320,won?12:28,won?158:136,scale,height=>{
-     const tiles=won?2:1,w=image.width/tiles,h=image.height/tiles,n=won?stainLevel():0;
-     const zoom=Math.max(320/w,height/h)*(1+shift/320);
-     const dw=w*zoom,dh=h*zoom;
-     ctx.drawImage(image,n%tiles*w,Math.floor(n/tiles)*h,w,h,(320-dw)/2,(height-dh)*(won?.5:.12),dw,dh);
+function lossPortrait(scale){
+ const t=time-endTime;
+ const fraction=Math.min(1,(t-lossFlashDuration)/1.35),shift=Math.round(12*(1-fraction)**2);
+ if(missedPhoto.naturalWidth){
+   resultPicture(320,28,136,scale,height=>{
+     const {width,height:sourceHeight}=missedPhoto;
+     const zoom=Math.max(320/width,height/sourceHeight)*(1+shift/320);
+     const dw=width*zoom,dh=sourceHeight*zoom;
+     ctx.drawImage(missedPhoto,(320-dw)/2,(height-dh)*.12,dw,dh);
    });
  }
- if(won){
-   photoJustLine(160,188);
-   label('HI SCORE  '+String(best).padStart(5,'0'),160,201,9,newRecord?recordColor():gold);
-   label(scoreText(),160,216,13,cream)
- }
- if(!won&&newRecord)label('HI SCORE',160,21,13,recordColor());
- if(!won){label(lossLines[lossLine][0],160,183,dialogueSize/.8,cream);label(lossLines[lossLine][1],160,198,dialogueSize/.8,cream);label(scoreText(),160,215,10,cream)}
+ if(newRecord)label('HI SCORE',160,21,13,recordColor());
+ label(lossLines[lossLine][0],160,183,dialogueSize/.8,cream);
+ label(lossLines[lossLine][1],160,198,dialogueSize/.8,cream);
+ label(scoreText(),160,215,10,cream);
 }
 let screenScale=2,screenCssWidth=256,extraHeight=0,resultHeightRatio=1;
 function fitScreen(){
@@ -1468,38 +1462,20 @@ const homeTalk=[
  ['ミーナ','広場で写真撮ってきたよ！'],
  ['ミーナ','あっ、おかあさんも一緒に写真撮ろうか？']
 ];
-function drawHomeEnding(extraHeight,scale=1){
+function drawHomeEnding(extraHeight){
  const top=-extraHeight/2,h=112+extraHeight*.52;
  box(0,top,256,176+extraHeight,screenBlack);
- if(mode==='home'){
-   if(roomArt.naturalWidth)ctx.drawImage(roomArt,0,top,256,h);
-   ctx.save();ctx.translate(0,top);ctx.scale(256/1152,h/576);
-   character(5,500,474,minaWalkHeight);
-   character(0,638,474,motherWalkHeight);ctx.restore();
-   const [name,baseText]=homeTalk[homeLine];
+ if(roomArt.naturalWidth)ctx.drawImage(roomArt,0,top,256,h);
+ ctx.save();ctx.translate(0,top);ctx.scale(256/1152,h/576);
+ character(5,500,474,minaWalkHeight);
+ character(0,638,474,motherWalkHeight);ctx.restore();
+ const [name,baseText]=homeTalk[homeLine];
  const text=homeLine===0?homeGreetings[stainLevel()]:baseText;
-   label(name,14,top+h+17,10,sky,'left');
-   let shown=1+Math.floor((time-homeSpoke)*25);
-   for(const [i,lineText] of dialogueRows(text,228).entries()){
-     label(lineText.slice(0,Math.max(0,shown)),14,top+h+35+16*i,dialogueSize,cream,'left');shown-=lineText.length
-   }
-   return
+ label(name,14,top+h+17,10,sky,'left');
+ let shown=1+Math.floor((time-homeSpoke)*25);
+ for(const [i,lineText] of dialogueRows(text,228).entries()){
+   label(lineText.slice(0,Math.max(0,shown)),14,top+h+35+16*i,dialogueSize,cream,'left');shown-=lineText.length
  }
- const t=time-endTime;
- if(t<.09&&!stillPhotos.matches){box(0,top,256,176+extraHeight,'#fff');return}
- if(familyPhoto.naturalWidth){
-   resultPicture(256,top,114+extraHeight,scale,pictureHeight=>{
-     const width=Math.max(256,pictureHeight*familyPhoto.width/familyPhoto.height);
-     const height=width*familyPhoto.height/familyPhoto.width;
-     ctx.drawImage(familyPhoto,(256-width)/2,(pictureHeight-height)*.5,width,height);
-   });
- }
- box(0,119+extraHeight/2,256,58,screenBlack);
- photoJustLine(128,130+extraHeight/2);
- label('HI SCORE  '+String(best).padStart(5,'0'),128,142+extraHeight/2,9,newRecord?recordColor():gold);
- label(scoreText(),128,155+extraHeight/2,12,cream);
-
-
 }
 const creditCards=[
  ['Concept','Ryoccom'],['Game Design','Ryoccom'],['Story and Dialogue','Ryoccom'],
@@ -1751,14 +1727,15 @@ function drawCredits(){
  }
 }
 
-function drawMobileKeepsake(){
+function drawKeepsake(){
  const top=-extraHeight/2,height=(176+extraHeight)*resultHeightRatio;
  if(time-endTime<.09&&(mode==='photo'||!stillPhotos.matches)){
    box(0,top,256,height,'#fff');
    return;
  }
  const group=mode==='photo',image=group?groupPhoto:familyPhoto;
- const captionHeight=Math.min(44*256/screenCssWidth,height*.4);
+ const captionPixels=mobileGameLayout.matches?44:52;
+ const captionHeight=Math.min(captionPixels*256/screenCssWidth,height*.4);
  const pictureHeight=height-captionHeight;
  if(image.naturalWidth){
    const tiles=group?2:1,tile=group?stainLevel():0;
@@ -1779,8 +1756,8 @@ function drawResult(){
    box(0,-extraHeight/2,256,176+extraHeight,red);
    return;
  }
- if(mobileGameLayout.matches&&(mode==='photo'||mode==='familyPhoto')){
-   drawMobileKeepsake();
+ if(mode==='photo'||mode==='familyPhoto'){
+   drawKeepsake();
    return;
  }
  const resultExtraHeight=Math.max(0,extraHeight);
@@ -1789,8 +1766,7 @@ function drawResult(){
  ctx.translate(128*(1-scale),(resultExtraHeight*scale-extraHeight)/2);
  ctx.scale(scale,scale);
  if(mode==='stageScore')stageScoreCard(resultExtraHeight,scale);
- else if(mode==='familyPhoto')drawHomeEnding(resultExtraHeight,scale);
- else{ctx.scale(.8,.8);portrait(scale)}
+ else{ctx.scale(.8,.8);lossPortrait(scale)}
  ctx.restore();
 }
 
