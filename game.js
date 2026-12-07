@@ -328,7 +328,7 @@ function choose(d){if(mode!=='map')return;
  stage=Math.max(0,Math.min(unlocked,stage+(d==='Left'||d==='Up'?-1:1)));beep(300,400,.06)}
 
 let line=0;
-const dialogue=[['ねぇ、ミーナ、朝よ！','朝よ！起きなさい！'],['今日はトマティーナよ、','早く起きて広場にいきなさい！'],['みんながあなたと写真を','撮りたがっていたわ'],['はーい。。。']];
+const dialogue=[['ねぇ、ミーナ、朝よ！','朝よ！起きなさい！'],['今日はトマティーナよ、','早く起きて広場にいきなさい！'],['みんながあなたと写真を','撮りたがっていたわ'],['うーん','（写真とるなら、トマト避けていこう）']];
 const roomArt=new Image();roomArt.src='assets/images/room-art.webp';
 const sleeperArt=new Image();sleeperArt.src='assets/images/sleeper-art.webp';
 const castArt=new Image();castArt.src='assets/images/cast-art.webp';
@@ -394,7 +394,7 @@ function bedroom(){
  if(xTime>=3.35)goDown(xTime-3.35,true);
  ctx.restore();
  if(!exit||xTime<2.4){
- const top=114+extraHeight*.30,left=65;
+ const left=65,top=Math.min(114+extraHeight*.30,126+extraHeight*.5);
  if(castArt.naturalWidth){
  ctx.save();ctx.translate(exit?6:56,top+2);if(!exit)ctx.scale(-1,1);
  ctx.drawImage(castArt,exit?1652:1546,0,106,112,0,0,50,53);ctx.restore()
@@ -402,7 +402,7 @@ function bedroom(){
  label(exit?'ミーナ':'おかあさん',left,top+10,9,'#adc5df','left');
  let count=1+Math.floor(Math.max(0,elapsedLine)*23);
  for(const [i,t] of dialogue[line].entries()){
- label(t.slice(0,Math.max(0,count)),left,top+29+i*17,dialogueSize,'#fff','left');count-=t.length
+ label(t.slice(0,Math.max(0,count)),left,top+29+i*17,exit&&i===1?10:dialogueSize,'#fff','left');count-=t.length
  }}
  if(xTime>7.5){ctx.save();ctx.globalAlpha=ease((xTime-7.5)/.65);box(0,0,256,176,'#000');ctx.restore()}
 }
