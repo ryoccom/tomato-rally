@@ -2,6 +2,7 @@ const entry = document.body.dataset.entry;
 const keyboardHint = document.querySelector('#keyboard-hint');
 const keyboardHintKey = 'tomato-rally.keyboard-hint.v1';
 const desktopKeyboardLayout = matchMedia('(width > 780px) and (hover:hover) and (pointer:fine)');
+const mobileGameLayout = matchMedia('(max-width: 780px)');
 const practiceMode = entry === 'practice' || entry === 'boss-home';
 const sharePreview = entry === 'share';
 const progressPrefix = entry === 'main' ? 'tomato-rally'
@@ -1404,9 +1405,9 @@ function drawPlaza(){
  else dialogueRows(line,232).forEach((row,i)=>label(row,128,base+37+i*15,dialogueSize,cream));
  if(plazaLine===4)label('（はい・チーズ！）',128,base+57,15,cream)
 }
-function photoJustLine(center,y){
+function photoJustLine(center,y,size=10){
  const text='JUST '+stageJustCount+'回　自己ベスト '+stageJustBest+'回';
- label(text+(justRecord?'　新記録！':''),center,y,10,justRecord?gold:cream);
+ label(text+(justRecord?'　新記録！':''),center,y,size,justRecord?gold:cream);
 }
 function portrait(scale){
  const won=mode==='photo',t=time-endTime,hold=won?.09:lossFlashDuration;
@@ -1430,7 +1431,7 @@ function portrait(scale){
  if(!won&&newRecord)label('HI SCORE',160,21,13,recordColor());
  if(!won){label(lossLines[lossLine][0],160,183,dialogueSize/.8,cream);label(lossLines[lossLine][1],160,198,dialogueSize/.8,cream);label(scoreText(),160,215,10,cream)}
 }
-let screenScale=2,extraHeight=0,resultHeightRatio=1;
+let screenScale=2,screenCssWidth=256,extraHeight=0,resultHeightRatio=1;
 function fitScreen(){
  const canvas=screenCanvas(),rect=canvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
@@ -1438,7 +1439,7 @@ function fitScreen(){
  const width=unit*16,height=Math.round(rect.height/rect.width*width);
  if(canvas.width!==width)canvas.width=width;
  if(canvas.height!==height)canvas.height=height;
- screenScale=width/256;extraHeight=height/screenScale-176;
+ screenScale=width/256;screenCssWidth=rect.width;extraHeight=height/screenScale-176;
  const toolbarHeight=parseFloat(getComputedStyle(cardActions).getPropertyValue('--card-toolbar-height'));
  resultHeightRatio=Math.max(1,rect.height-toolbarHeight)/rect.height;
 }
@@ -1750,9 +1751,36 @@ function drawCredits(){
  }
 }
 
+function drawMobileKeepsake(){
+ const top=-extraHeight/2,height=(176+extraHeight)*resultHeightRatio;
+ if(time-endTime<.09&&(mode==='photo'||!stillPhotos.matches)){
+   box(0,top,256,height,'#fff');
+   return;
+ }
+ const group=mode==='photo',image=group?groupPhoto:familyPhoto;
+ const captionHeight=Math.min(44*256/screenCssWidth,height*.4);
+ const pictureHeight=height-captionHeight;
+ if(image.naturalWidth){
+   const tiles=group?2:1,tile=group?stainLevel():0;
+   const sourceWidth=image.naturalWidth/tiles,sourceHeight=image.naturalHeight/tiles;
+   const scale=Math.min(256/sourceWidth,pictureHeight/sourceHeight);
+   const width=sourceWidth*scale,photoHeight=sourceHeight*scale;
+   ctx.drawImage(image,tile%tiles*sourceWidth,Math.floor(tile/tiles)*sourceHeight,sourceWidth,sourceHeight,
+     (256-width)/2,top+(pictureHeight-photoHeight)/2,width,photoHeight);
+ }
+ const baseline=top+pictureHeight,fontSize=captionHeight*.32;
+ photoJustLine(128,baseline+captionHeight*.38,fontSize);
+ label('HI SCORE  '+String(best).padStart(5,'0'),64,baseline+captionHeight*.82,fontSize,newRecord?recordColor():gold);
+ label(scoreText(),192,baseline+captionHeight*.82,fontSize,cream);
+}
+
 function drawResult(){
  if(mode==='over'&&time-endTime<lossFlashDuration){
    box(0,-extraHeight/2,256,176+extraHeight,red);
+   return;
+ }
+ if(mobileGameLayout.matches&&(mode==='photo'||mode==='familyPhoto')){
+   drawMobileKeepsake();
    return;
  }
  const resultExtraHeight=Math.max(0,extraHeight);
