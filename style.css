@@ -52,8 +52,15 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 }
 #continue-route{position:absolute;top:54%;left:71%;transform:translateX(-50%);background:#172641;color:white;border:2px solid white;box-shadow:3px 3px #d84445;font:bold clamp(16px,3vw,25px) var(--rally-pixel,RallyPixel),monospace;padding:.22em .6em .3em;white-space:nowrap}
 .game-window:has(#continue-route:not([hidden])) #start.title-start{left:29%}
-#start.title-start.title-selected,#continue-route.title-selected,#rank-open.title-selected{outline:3px solid #ffe5a0;outline-offset:2px}
-#rank-open.title-selected{background:rgba(255,229,160,.09)}
+#start.title-start.title-selected,#continue-route.title-selected,#rank-open.title-selected{
+ outline:3px solid #ffdb59;outline-offset:1px;box-shadow:0 0 0 7px #111827;
+}
+#start.title-start.title-selected,#continue-route.title-selected{background:#794313}
+#rank-open.title-selected{background:rgba(17,24,39,.28)}
+.title-selected::before{
+ content:"";position:absolute;right:calc(100% + 9px);top:50%;transform:translateY(-50%);
+ border-block:7px solid transparent;border-left:10px solid #ffdb59;filter:drop-shadow(-2px 0 #111827) drop-shadow(2px 0 #111827);
+}
 #boot-screen{position:absolute;inset:0;z-index:5;background:#080911;color:#fff;display:grid;place-content:center;justify-items:center;gap:16px;font:16px var(--rally-pixel,RallyPixel),monospace}
 #boot-screen[hidden],#boot-screen [hidden]{display:none}#boot-screen small{letter-spacing:.16em}#boot-screen strong{font-size:clamp(15px,2.6vw,22px);font-weight:400}
 #boot-screen.ready strong{animation:boot-hop .52s ease-out both}
@@ -79,7 +86,11 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 @font-face{font-family:ResultPixel;src:url(assets/fonts/result-pixel.woff) format('woff')}
 #card-actions{font:14px/1.4 ResultPixel,var(--rally-pixel,RallyPixel),monospace;color:#ffda80;text-align:center}
 #card-actions button{font:14px ResultPixel,var(--rally-pixel,RallyPixel),monospace;min-height:44px;padding:6px 10px;background:#172641;color:#fff;border:2px solid #fff;box-shadow:3px 3px #d84445}
-#card-actions button:focus-visible,#card-actions:has(#return-choice:not([hidden])) .photo-selected{outline:2px solid #ffda80;outline-offset:3px}
+#card-actions button:focus-visible{outline:2px solid #ffda80;outline-offset:3px}
+#card-actions:has(#return-choice:not([hidden])) .photo-selected{
+ background:#794313;outline:3px solid #ffdb59;outline-offset:1px;
+ box-shadow:0 0 0 7px #111827;
+}
 #card-note{grid-column:1/-1;align-self:start;font-size:12px;line-height:12px}
 #card-note:empty{display:none}
 
