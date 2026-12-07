@@ -79,7 +79,7 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 @font-face{font-family:ResultPixel;src:url(assets/fonts/result-pixel.woff) format('woff')}
 #card-actions{font:14px/1.4 ResultPixel,var(--rally-pixel,RallyPixel),monospace;color:#ffda80;text-align:center}
 #card-actions button{font:14px ResultPixel,var(--rally-pixel,RallyPixel),monospace;min-height:44px;padding:6px 10px;background:#172641;color:#fff;border:2px solid #fff;box-shadow:3px 3px #d84445}
-#card-actions button:focus-visible{outline:2px solid #ffda80;outline-offset:3px}
+#card-actions button:focus-visible,#card-actions:has(#return-choice:not([hidden])) .photo-selected{outline:2px solid #ffda80;outline-offset:3px}
 #card-note{grid-column:1/-1;align-self:start;font-size:12px;line-height:12px}
 #card-note:empty{display:none}
 

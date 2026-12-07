@@ -579,7 +579,16 @@ function stageScoreCard(extraHeight,scale){
 const cardActions=document.querySelector('#card-actions'),cardNote=document.querySelector('#card-note');
 let cardFile=null,cardPending=false,cardVersion=0;
 const returnChoice=document.querySelector('#return-choice');
-document.querySelector('#return-town')?.addEventListener('click',()=>{
+const returnTown=document.querySelector('#return-town'),saveCardButton=document.querySelector('#save-card');
+let photoChoice=returnTown;
+function selectPhotoChoice(button){
+ const focusWasInChoices=cardActions.contains(document.activeElement);
+ photoChoice?.classList.remove('photo-selected');
+ photoChoice=button;
+ photoChoice?.classList.add('photo-selected');
+ if(focusWasInChoices)photoChoice?.focus({preventScroll:true});
+}
+returnTown?.addEventListener('click',()=>{
  if(mode!=='photo'||pauseMenu.open)return;
  hard=true;quotas=homeQuotas;stage=4;score=hits=0;earned.clear();newRecord=false;
  returnChoice.hidden = true;
@@ -638,12 +647,13 @@ async function saveCard(){
  setTimeout(() => URL.revokeObjectURL(url), 30000);
  cardNote.textContent = '画像のダウンロードを開始しました'
 }
-document.querySelector('#save-card').onclick=saveCard;
+saveCardButton.onclick=saveCard;
 
 let shutterAt=Infinity,plazaPhotoLevel=0;
 function takePhoto(){
  if(mode!=='plaza'||plazaLine!==4)return;
  plazaPhotoLevel=stainLevel();mode='photo';endTime=time;shutterAt=Infinity;start.hidden=true;
+ selectPhotoChoice(returnTown);
  shutterClick();
 }
 function shutterClick(){
@@ -732,6 +742,9 @@ function begin(){
    case 'plaza':
      if (plazaLine === 4) takePhoto();
      else if (++plazaLine === 4) shutterAt = time + .95;
+     return;
+   case 'photo':
+     photoChoice?.click();
      return;
    case 'home':
      if (homeLine < 2) {
@@ -1023,7 +1036,9 @@ function playDirectionClick(){
  click.start(now);
  click.stop(now + .048);
 }
-function move(d){if(d!=="Left"&&d!=="Right")return;if(mode==='intro'&&d==='Right'){showTitle();return}if(mode==='titleCard'){cycleTitle(d);return}if(mode==='map'){choose(d);return}if(mode!=='play')return;
+function move(d){if(d!=="Left"&&d!=="Right")return;if(mode==='intro'&&d==='Right'){showTitle();return}if(mode==='titleCard'){cycleTitle(d);return}if(mode==='map'){choose(d);return}
+ if(mode==='photo'&&returnTown){selectPhotoChoice(d==='Left'?saveCardButton:returnTown);return}
+ if(mode!=='play')return;
  playDirectionClick();
  if(towelVisit){catchTowel(d);viewTargetX=d==='Right'?3:-3;viewHoldUntil=time+.16;return}
  if(cow&&cow.exitAt===null)return;
@@ -1720,7 +1735,7 @@ function drawResult(){
  ctx.restore();
 }
 
-function draw(){continueRoute.hidden=mode!=='titleCard'||!routeSave;document.body.classList.toggle('stage-result',mode==='stageScore');document.body.classList.toggle('loss-result',mode==='over');updateRouteMeter();padOK.disabled=!sharePreview&&mode==='photo'||mode==='familyPhoto'||mode==='play'||mode==='intro'&&line===dialogue.length-1;
+function draw(){continueRoute.hidden=mode!=='titleCard'||!routeSave;document.body.classList.toggle('stage-result',mode==='stageScore');document.body.classList.toggle('loss-result',mode==='over');updateRouteMeter();padOK.disabled=mode==='familyPhoto'||mode==='play'||mode==='intro'&&line===dialogue.length-1;
  const hideScore=mode==='stageScore'||mode==='intro'||mode==='titleCard'||mode==='over'||mode==='photo'||mode==='plaza'||mode==='home'||mode==='familyPhoto'||mode==='credits';const inRoll=mode==='credits',hideHealth=inRoll?creditsTime()>=creditScrollEnd:hideScore;
  const lives=inRoll?rollGame.lives:Math.max(0,5-hits);
  if(health.hidden!==hideHealth||shownHP!==lives)showHealth(hideHealth,lives);if(pageScore.hidden!==hideScore)pageScore.hidden=hideScore;
