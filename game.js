@@ -329,9 +329,9 @@ function choose(d){if(mode!=='map')return;
    const index=hard?9-stage:stage;
    const next=(index+(d==='Left'?-1:1)+10)%10;
    hard=next>=5;stage=hard?9-next:next;quotas=hard?homeQuotas:outwardQuotas;
-   beep(300,400,.06);return
+   playDirectionClick();return
  }
- stage=Math.max(0,Math.min(unlocked,stage+(d==='Left'||d==='Up'?-1:1)));beep(300,400,.06)}
+ stage=Math.max(0,Math.min(unlocked,stage+(d==='Left'||d==='Up'?-1:1)));playDirectionClick()}
 
 let line=0;
 const dialogue=[['ねぇ、ミーナ、朝よ！','朝よ！起きなさい！'],['今日はトマティーナよ、','早く起きて広場にいきなさい！'],['みんながあなたと写真を','撮りたがっていたわ'],['うーん','（写真とるなら、トマト避けていこう）']];
@@ -1003,7 +1003,7 @@ function recoveryChime(){
    const bell=audio.createOscillator(), volume=audio.createGain();
    bell.type=i===3?'sine':'triangle';bell.frequency.value=pitch;
    volume.gain.setValueAtTime(.0001,start);
-   volume.gain.exponentialRampToValueAtTime(.15,start+.008);
+   volume.gain.exponentialRampToValueAtTime(.27,start+.008);
    volume.gain.exponentialRampToValueAtTime(.0001,end);
    bell.connect(volume);volume.connect(audio.destination);
    bell.start(start);bell.stop(end);
@@ -1021,7 +1021,7 @@ function towelRubSound(stroke){
  osc.frequency.exponentialRampToValueAtTime(pitch*1.75,now+.048);
  osc.frequency.exponentialRampToValueAtTime(pitch*.78,now+.15);
  gain.gain.setValueAtTime(.001,now);
- gain.gain.exponentialRampToValueAtTime(.11,now+.02);
+ gain.gain.exponentialRampToValueAtTime(.23,now+.02);
  gain.gain.exponentialRampToValueAtTime(.001,now+.16);
  osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);
  osc.start(now);osc.stop(now+.17)
@@ -1045,21 +1045,26 @@ function drawFlyingTowel(){
 }
 
 function playDirectionClick(){
- if (muted || audio?.state !== 'running') return;
+ if (muted || !audio) return;
+ if (audio.state === 'suspended') {
+   audio.resume().then(()=>{if(audio.state==='running'&&!pauseMenu.open)playDirectionClick()}).catch(()=>{});
+   return;
+ }
+ if (audio.state !== 'running') return;
  const now = audio.currentTime;
  const click = audio.createOscillator(), gain = audio.createGain();
  click.type = 'triangle';
  click.frequency.setValueAtTime(880, now);
  click.frequency.exponentialRampToValueAtTime(520, now + .035);
- gain.gain.setValueAtTime(.06, now);
+ gain.gain.setValueAtTime(.095, now);
  gain.gain.exponentialRampToValueAtTime(.0001, now + .045);
  click.connect(gain);
  gain.connect(audio.destination);
  click.start(now);
  click.stop(now + .048);
 }
-function move(d){if(d!=="Left"&&d!=="Right")return;if(mode==='intro'&&d==='Right'){showTitle();return}if(mode==='titleCard'){cycleTitle(d);return}if(mode==='map'){choose(d);return}
- if(mode==='photo'&&returnTown){selectPhotoChoice(d==='Left'?saveCardButton:returnTown);return}
+function move(d){if(d!=="Left"&&d!=="Right")return;if(mode==='intro'&&d==='Right'){showTitle();return}if(mode==='titleCard'){cycleTitle(d);playDirectionClick();return}if(mode==='map'){choose(d);return}
+ if(mode==='photo'&&returnTown){selectPhotoChoice(d==='Left'?saveCardButton:returnTown);playDirectionClick();return}
  if(mode!=='play')return;
  playDirectionClick();
  if(towelVisit){catchTowel(d);viewTargetX=d==='Right'?3:-3;viewHoldUntil=time+.16;return}
@@ -1957,7 +1962,10 @@ screenCanvas().onpointerdown = e => {
    const [px, py] = mapPoint(i, layout);
    return Math.abs(px - x) < 26 && Math.abs(py - y) < 32;
  });
- if (index >= 0 && (pickingStage || index <= unlocked)) stage = index;
+ if (index >= 0 && (pickingStage || index <= unlocked)) {
+   stage = index;
+   playDirectionClick();
+ }
 };
 start.onclick = () => mode === 'credits' ? leaveCredits() : begin();
 sound.onclick = () => {

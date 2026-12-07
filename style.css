@@ -99,7 +99,7 @@ canvas,button,#start.title-start,.pad button{border:0;box-shadow:none}canvas{out
 #return-town span{display:block;font-size:11px;line-height:1.2;letter-spacing:.08em;color:#ffda80}
 .pad .pad-spacer{visibility:hidden;min-height:0;height:0;padding:0;overflow:hidden}
 footer:has(#status:empty):not(:has(#start:not([hidden]))){display:none}
-main>header{height:44px}
+.arcade-monitor>header{height:44px;background:#030407}
 @media(width > 780px){html{scrollbar-gutter:stable}body{align-items:center}}
 @media(max-width:780px){
  .game-controls{margin-top:18px;gap:40px}
@@ -107,7 +107,6 @@ main>header{height:44px}
  #access-controls button{min-width:60px;min-height:46px}
  #access-controls #sound{min-width:88px}
 }
-body.loss-result main>header{background:#030407}
 body{background:#22263c}
 .pad button[data-dir],#access-controls button{background:#465879;color:#fff;box-shadow:inset 0 2px #7589a8,inset 0 -3px #344461}
 .pad button[data-dir]{display:grid;place-items:center;padding:0}
@@ -236,8 +235,7 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
   background:linear-gradient(#9be6a1 0 45%,#56a67c 45%);
   clip-path:polygon(34% 0,66% 0,66% 36%,100% 36%,100% 71%,73% 71%,73% 100%,50% 100%,43% 72%,0 72%,0 36%,34% 36%);
  }
- .arcade-cabinet main>header{margin-bottom:8px;padding-inline:8px}
- .arcade-cabinet main>header:not(:has(> :not([hidden]))){background:transparent}
+ .arcade-cabinet .arcade-monitor>header{height:52px;padding:0 8px 8px}
  .arcade-cabinet .arcade-monitor{
   outline:6px solid #111b2b;
   box-shadow:0 0 0 8px #51617a,0 9px 0 8px #17243b;
