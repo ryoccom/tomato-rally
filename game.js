@@ -286,8 +286,8 @@ function updateRouteMeter(){
 }
 function mapLayout(){
  const height=2*(176+extraHeight);
- const width=Math.max(512,height*1.5),imageHeight=width/1.5;
- return {height,width,imageHeight,left:(512-width)*.4,top:(height-imageHeight)/2}
+ const width=height*1.5;
+ return {height,width,imageHeight:height,left:(512-width)*(width<512?.5:.4),top:0}
 }
 function mapPoint(index,layout){
  const [u,v]=points[index];
@@ -487,13 +487,14 @@ rankOpen.onclick=()=>{selectTitle(rankOpen);renderRanking();rankMenu.showModal()
 document.querySelector('#rank-back').onclick=()=>rankMenu.close();
 rankMenu.onclose=()=>clearTimeout(rankTimer);
 function titleCard(){
+ const top=-extraHeight/2,bottom=176+extraHeight/2,scoreY=bottom-38;
  box(0,0,256,176,'#13213a');
  if(rushSky.naturalWidth){const h=176+extraHeight,w=Math.max(256,h*rushSky.naturalWidth/rushSky.naturalHeight);
- ctx.drawImage(rushSky,(256-w)/2,-extraHeight/2,w,h)}
- if(rushLogo.naturalWidth)ctx.drawImage(rushLogo,17,17,208,208*rushLogo.naturalHeight/rushLogo.naturalWidth);
- box(78,138,91,13,'#172641');
- for(let col=0;col<4;col++)box(81+col,141+col,1,7-col*2,'#ffe5a0');
- label('HI SCORE  '+String(best).padStart(5,'0'),128,149,10,best?recordColor():'#fff');
+ ctx.drawImage(rushSky,(256-w)/2,top,w,h)}
+ if(rushLogo.naturalWidth)ctx.drawImage(rushLogo,17,Math.max(17,top+6),208,208*rushLogo.naturalHeight/rushLogo.naturalWidth);
+ box(78,scoreY,91,13,'#172641');
+ for(let col=0;col<4;col++)box(81+col,scoreY+3+col,1,7-col*2,'#ffe5a0');
+ label('HI SCORE  '+String(best).padStart(5,'0'),128,scoreY+11,10,best?recordColor():'#fff');
  ctx.save();ctx.resetTransform();ctx.fillStyle='#000';
  const bandTop=Math.floor(ctx.canvas.height-18*screenScale);
  ctx.fillRect(0,bandTop,ctx.canvas.width,ctx.canvas.height-bandTop);ctx.restore();
@@ -1382,7 +1383,7 @@ const plazaTalk=[
 let plazaLine=0;
 function stainLevel(){return hits<2?hits:hits===4?3:2}
 function drawPlaza(){
- const top=-extraHeight/2, h=110+extraHeight*.55;
+ const top=-extraHeight/2,h=Math.min(110+extraHeight*.55,176+extraHeight-65);
  ctx.fillStyle=screenBlack;ctx.fillRect(0,top,256,176+extraHeight);
  const pan=stillPhotos.matches?1:ease(Math.min(1,(time-endTime)/2.6));
  ctx.save();ctx.beginPath();ctx.rect(0,top,256,h);ctx.clip();
@@ -1463,7 +1464,7 @@ const homeTalk=[
  ['ミーナ','あっ、おかあさんも一緒に写真撮ろうか？']
 ];
 function drawHomeEnding(extraHeight){
- const top=-extraHeight/2,h=112+extraHeight*.52;
+ const top=-extraHeight/2,h=Math.min(112+extraHeight*.52,176+extraHeight-62);
  box(0,top,256,176+extraHeight,screenBlack);
  if(roomArt.naturalWidth)ctx.drawImage(roomArt,0,top,256,h);
  ctx.save();ctx.translate(0,top);ctx.scale(256/1152,h/576);
@@ -1492,6 +1493,7 @@ function startCredits(){
  rollGame={clock:0,x:128,lives:5,shield:0,shotCount:1,lastShot:-1,shots:[],pieces:[],broken:new Set()};
  mode='credits';
  start.hidden=true;
+ if(entry==='main')window.gtag?.('event','credits_start');
  syncMusic();
 }
 function creditsTime(){return rollGame.clock}
@@ -1501,7 +1503,7 @@ function creditsTrackDuration(){
 function updateCredits(dt){
  const playing = currentMusic === 8 && !music.paused && music.readyState >= 2;
  if (currentMusic === 8 && music.ended) {
-   leaveCredits();
+   finishCredits();
    return;
  }
  // A single timeline drives both the scroll and the finale. Use frame time
@@ -1510,12 +1512,16 @@ function updateCredits(dt){
  const next = playing ? music.currentTime * creditsLength / creditsTrackDuration() : previous + dt;
  rollGame.clock = Math.min(creditsLength, Math.max(previous, next));
  if (!playing && creditsTime() >= creditsLength) {
-   leaveCredits();
+   finishCredits();
    return;
  }
  if (creditsTime() < creditScrollEnd) advanceRollGame(dt);
 }
 let rollGame;
+function finishCredits(){
+ if(entry==='main'&&document.visibilityState==='visible')window.gtag?.('event','credits_complete');
+ leaveCredits();
+}
 function leaveCredits(){
  clearHeld();score=hits=stage=unlocked=0;earned.clear();rollGame=null;showTitle()
 }
@@ -1605,7 +1611,10 @@ function drawMemoryBoard(top,height,t){
  ctx.save();
  box(0,top,256,height,'#000');
  const fadeAge = Math.max(0, t - creditsFadeAt);
- ctx.translate(0,-5);
+ const scale=Math.min(1,(height-28)/138);
+ const boardTop=top+(height-28-138*scale)/2+5;
+ ctx.translate(128*(1-scale),boardTop-19*scale);
+ ctx.scale(scale,scale);
  ctx.beginPath();ctx.rect(0,19,256,138);ctx.clip();
  ctx.globalAlpha=ease(age/.8);
  box(0,19,256,138,'#be8758');
@@ -1646,7 +1655,7 @@ function drawMemoryBoard(top,height,t){
    ctx.save();
    const reveal=ease((t-creditsEndTextAt)/1.2);
    ctx.globalAlpha=reveal*(1-ease((fadeAge-4.95)/1.7));
-   label('The End',128,173+(stillPhotos.matches?0:5*(1-reveal)),14,cream);
+   label('The End',128,top+height-7+(stillPhotos.matches?0:3*(1-reveal)),14,cream);
    ctx.restore()
  }
 }
