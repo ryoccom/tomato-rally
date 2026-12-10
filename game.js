@@ -1077,7 +1077,7 @@ const ball=volley.find(canEvade);if(ball){ball.attempted=true;if(d!==ball.dir)re
  award(cow?'cow-ambush':shot+'-'+ball.delay,just?200:100)}}
 let justUntil=-1,avoided=false;
 let endTime=0;function end(win){recordDaily();if(!win){saveRoute(stage);lossLine=nextLossLine;nextLossLine=(lossLine+1)%lossLines.length;try{localStorage.setItem(lossKey,String(nextLossLine))}catch{}}finishedBefore=true;if (practiceMode) { try { localStorage.setItem(guideKey, "1"); } catch {} }endTime=time;plazaLine=0;mode=win?'plaza':'over';start.hidden=true;msg.textContent='';beep(win?840:200,win?620:48,.3)}
-const hardPlayRate=1.15;
+const hardPlayRate=1.05;
 function update(dt){
  // The same clock drives forward travel, street actors, windups and ball flight.
  if(mode==='play'&&hard)dt*=hardPlayRate;
