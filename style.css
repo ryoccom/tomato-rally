@@ -298,11 +298,22 @@ body[data-entry="practice"],body[data-entry="boss-home"]{
  position:fixed;z-index:3;inset:auto 0 env(safe-area-inset-bottom);
  text-align:center;pointer-events:none;
 }
-.privacy-footer a{
+.privacy-footer a,.privacy-footer button{
  display:inline-block;padding:6px 10px;color:#d6e0f1;background:#111827;
  font:11px/16px system-ui,sans-serif;pointer-events:auto;
 }
-.privacy-footer a:focus-visible{outline-offset:-2px}
+.privacy-footer :focus-visible{outline-offset:-2px}
+.analytics-consent{
+ position:fixed;z-index:4;right:max(8px,env(safe-area-inset-right));
+ bottom:calc(34px + env(safe-area-inset-bottom));
+ width:min(300px,calc(100% - 16px));max-height:calc(100dvh - 48px);overflow:auto;
+ padding:11px 12px;background:#172641;border:2px solid #fff;box-shadow:3px 3px #d84445;
+ font:12px/1.5 system-ui,sans-serif;color:#fff;
+}
+.analytics-consent h2{margin:0;color:#ffdb59;font-size:14px}
+.analytics-consent p{margin:5px 0 8px}
+.analytics-actions{display:flex;gap:8px}
+.analytics-actions button{flex:1;min-height:40px;padding:5px;color:#fff;background:#222f48;border:1px solid #8795ae}
 
 @media(max-width:780px){
  .arcade-cabinet{
